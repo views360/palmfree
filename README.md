@@ -1,2 +1,115 @@
 # palmfree
-An interactive database of palm-free products
+
+A searchable list of UK products made without palm oil. Each one is checked against a photo of its ingredients label before it appears.
+
+- **Website:** a static React site on GitHub Pages (`https://<your-username>.github.io/palmfree/`).
+- **Submissions and approvals:** your Google Sheet and Drive, through a small Google Apps Script. Visitors don't sign in.
+- **Publishing:** a GitHub workflow copies published products from the Sheet into `public/data/` every hour and redeploys the site.
+
+Running cost: £0.
+
+---
+
+## Setting it up (about 30 minutes, once)
+
+### 1. Put the code on GitHub
+
+1. Create a **public** repository called `palmfree` on GitHub.
+2. Upload everything in this folder to it. The easiest way is GitHub Desktop: clone the empty repo, copy these files into it, then commit and push.
+   If you upload through the GitHub website instead, include the hidden `.github` folder. On a Mac, press Cmd + Shift + . in Finder to show it.
+3. In the repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+
+The workflow runs straight away and publishes the site with the four starter products. Check it at `https://<your-username>.github.io/palmfree/`.
+
+### 2. Connect your Google Sheet
+
+1. Open your existing palmfree Google Sheet and **make a copy as a backup** (File → Make a copy).
+2. In the Sheet, open **Extensions → Apps Script**.
+3. Delete what's in `Code.gs` and paste in the contents of `apps-script/Code.gs`.
+4. Click the gear icon (**Project Settings**), tick **Show "appsscript.json" manifest file in editor**, then go back to the editor, open `appsscript.json` and replace its contents with `apps-script/appsscript.json`.
+5. Choose the `setup` function in the toolbar and click **Run**. Approve the permissions when asked (it's your own script, so Google shows an "unverified app" warning: click **Advanced → Go to palmfree**).
+   This adds the Submissions, Products, Listings, Reports, Shops, Sections and Types tabs, creates a private Drive folder for photos, and sets up the daily email.
+6. In **Project Settings → Script properties**, add:
+   - `SITE_URL` = `https://<your-username>.github.io/palmfree` (used in the "your entry is live" email)
+   - `TURNSTILE_SECRET` = your Turnstile secret key (optional, see step 4)
+7. Click **Deploy → New deployment**, choose **Web app**, set **Execute as: Me** and **Who has access: Anyone** (it may say "Anyone, even anonymous"), and click **Deploy**. Copy the **Web app URL** (it ends in `/exec`).
+
+### 3. Tell GitHub where the Sheet is
+
+In the repo, go to **Settings → Secrets and variables → Actions → Variables** and add:
+
+- `SUBMIT_URL` = the Web app URL from step 2.7
+- `TURNSTILE_SITE_KEY` = your Turnstile site key (optional)
+
+Then go to **Actions → Sync products and deploy → Run workflow**.
+
+### 4. Turn on the bot check (recommended)
+
+1. Create a free Cloudflare account and open **Turnstile → Add site**.
+2. Add the domain `<your-username>.github.io` (and `localhost` for testing). Choose the **Managed** widget.
+3. Put the **site key** in the GitHub variable `TURNSTILE_SITE_KEY` and the **secret key** in the Apps Script property `TURNSTILE_SECRET`.
+
+### 5. Test it
+
+1. Open the site in a **private browser window** (not signed in to Google) and on your phone with mobile data.
+2. Add a test product with a photo. It should appear in the Submissions tab as **Pending**, with the photo in the "palmfree photos (private)" Drive folder.
+3. Set its Status to **Approved**. A Products row and a Listings row appear. Run the workflow (or wait up to an hour) and check that it shows on the site.
+4. Set the test product's Status in the Products tab to **Withdrawn** to remove it again.
+
+If step 2 fails with a sign-in page or an error, the web app isn't set to "Anyone". Edit the deployment (**Deploy → Manage deployments → Edit**) and check its settings.
+
+### 6. Retire the old form
+
+Once the test works, unlink the Google Form from the Sheet (in the form: **Responses → ⋮ → Unlink form**). Leave the form open for a month with a note pointing to the new site, then close it.
+
+---
+
+## Everyday use
+
+| To | Do this |
+| --- | --- |
+| Review new products | Open the Submissions tab, filter Status = Pending. Click **Open photo** to read the label. |
+| Approve | Set Status to **Approved**. The script creates the product, emails the submitter if they asked, then deletes their email. It's live within the hour. |
+| Reject | Set Status to **Rejected** and write why in Admin notes. Its photo is deleted after 30 days. |
+| Not sure yet | Set Status to **Hold**. |
+| Fix a published product | Edit its row in the Products or Listings tab. Changes go live at the next hourly run. |
+| Remove a product | Set its Status in the Products tab to **Withdrawn**. |
+| Publish straight away | GitHub → Actions → Sync products and deploy → **Run workflow**. |
+
+Rows with possible palm-derived ingredients (unspecified vegetable fat, E471, stearates) are tinted red in the Submissions tab, and the words appear in the **Warning words** column. Approving them is fine if the label names no palm oil: the site shows a caution badge.
+
+You'll get a daily email at 8am when submissions or problem reports are waiting.
+
+### Changing the lists
+
+Shops, sections and product types appear in two places. Keep them the same:
+
+- `src/data/lists.ts` (the website)
+- the `SHOPS`, `SECTIONS` and `TYPES` lists at the top of `apps-script/Code.gs`, and the Shops, Sections and Types tabs in the Sheet
+
+---
+
+## For developers
+
+```bash
+npm install
+cp .env.example .env.local   # optionally set VITE_SUBMIT_URL to test submissions
+npm run dev                  # http://localhost:5173/palmfree/
+npm test                     # unit tests (ingredient rules, search)
+npm run build                # production build in dist/
+SUBMIT_URL=... node scripts/sync.mjs   # pull products from the Sheet by hand
+```
+
+| Path | What it is |
+| --- | --- |
+| `src/pages/` | Search, product, submit and about pages |
+| `src/lib/ingredients.ts` | Palm and caution word rules (mirrored in `Code.gs`) |
+| `src/lib/search.ts` | MiniSearch index and filters |
+| `src/lib/image.ts` | In-browser photo shrinking (also removes location data) |
+| `public/data/products.json` | The product list the site searches; written by the sync job |
+| `public/sw.js` | Offline support |
+| `apps-script/` | The Google Apps Script back end |
+| `scripts/sync.mjs` | Copies published products and photos from the Sheet |
+| `.github/workflows/deploy.yml` | Hourly sync, tests, build and deploy |
+
+The site uses hash links (`#/product/p-0001`) so it works on GitHub Pages without server set-up. If you add a custom domain, change `base` in `vite.config.ts` to `'/'`.
