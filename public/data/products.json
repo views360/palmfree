@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:55:07.617Z",
+  "generatedAt": "2026-12-19T23:31:43.745Z",
   "products": [
     {
       "id": "p-0001",
@@ -28,22 +28,6 @@
         {
           "shop": "Lidl",
           "section": "Crisps, Nuts & Savoury Snacks"
-        }
-      ]
-    },
-    {
-      "id": "p-0003",
-      "brand": "Divine Chocolate",
-      "name": "Deliciously Rich Dark Chocolate",
-      "type": "Chocolate",
-      "subtype": "Dark",
-      "packSize": "90 g",
-      "cocoaPercent": 70,
-      "seasonal": false,
-      "listings": [
-        {
-          "shop": "Asda",
-          "section": "Confectionery & Sweets"
         }
       ]
     },
