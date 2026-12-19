@@ -68,17 +68,21 @@ Once the test works, unlink the Google Form from the Sheet (in the form: **Respo
 
 | To | Do this |
 | --- | --- |
-| Review new products | Open the Submissions tab, filter Status = Pending. Click **Open photo** to read the label. |
+| Review new products | Use the **Approve**, **Hold** or **Reject** buttons in the email you get for each submission, then press the button on the page that opens. Or open the Submissions tab, filter Status = Pending, and click **Open photo** to read the label. |
 | Approve | Set Status to **Approved**. The script creates the product, emails the submitter if they asked, then deletes their email. It's live within the hour. |
 | Reject | Set Status to **Rejected** and write why in Admin notes. Its photo is deleted after 30 days. |
 | Not sure yet | Set Status to **Hold**. |
 | Fix a published product | Edit its row in the Products or Listings tab. Changes go live at the next hourly run. |
 | Remove a product | Set its Status in the Products tab to **Withdrawn**. |
-| Publish straight away | GitHub → Actions → Sync products and deploy → **Run workflow**. |
+| Publish straight away | Happens automatically if `GITHUB_TOKEN` is set (see below). Otherwise GitHub → Actions → Sync products and deploy → **Run workflow**. |
 
 Rows with possible palm-derived ingredients (unspecified vegetable fat, E471, stearates) are tinted red in the Submissions tab, and the words appear in the **Warning words** column. Approving them is fine if the label names no palm oil: the site shows a caution badge.
 
-You'll get a daily email at 8am when submissions or problem reports are waiting.
+### Publishing approvals straight away (optional)
+
+Create a fine-grained token on GitHub (your profile picture → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**). Give it access to the `palmfree` repository only, with **Actions: Read and write**. Save it in Apps Script under **Project Settings → Script properties** as `GITHUB_TOKEN`. Approvals then go live in about 2 minutes. Tokens expire, so note the date and make a new one before then.
+
+You'll also get a daily email at 8am when submissions or problem reports are waiting.
 
 ### Changing the lists
 
