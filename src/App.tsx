@@ -6,6 +6,7 @@ import { SearchPage } from './pages/SearchPage'
 import { ProductPage } from './pages/ProductPage'
 import { SubmitPage } from './pages/SubmitPage'
 import { AboutPage } from './pages/AboutPage'
+import { AdminPage } from './pages/AdminPage'
 
 export default function App() {
   const { path, params } = useRoute()
@@ -19,6 +20,7 @@ export default function App() {
   let page: React.ReactNode
   if (path === '/submit') page = <SubmitPage products={products} />
   else if (path === '/about') page = <AboutPage />
+  else if (path === '/admin') page = <AdminPage />
   else if (data.status === 'loading') page = <p className="mx-auto max-w-6xl px-4 py-16 text-ink-soft">Loading products…</p>
   else if (data.status === 'error')
     page = (
@@ -29,10 +31,10 @@ export default function App() {
     )
   else if (path.startsWith('/product/')) {
     const id = decodeURIComponent(path.slice('/product/'.length))
-    page = <ProductPage product={products.find((p) => p.id === id)} />
+    page = <ProductPage product={products.find((p) => p.id === id)} openReport={params.get('report') === '1'} />
   } else page = <SearchPage products={products} params={params} />
 
-  const titles: Record<string, string> = { '/submit': 'Add a product', '/about': 'About' }
+  const titles: Record<string, string> = { '/submit': 'Add a product', '/about': 'About', '/admin': 'Admin' }
   useEffect(() => {
     document.title = titles[path] ? `${titles[path]} | palmfree` : 'palmfree: UK products without palm oil'
   })

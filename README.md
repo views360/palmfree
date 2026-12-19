@@ -73,10 +73,21 @@ Once the test works, unlink the Google Form from the Sheet (in the form: **Respo
 | Reject | Set Status to **Rejected** and write why in Admin notes. Its photo is deleted after 30 days. |
 | Not sure yet | Set Status to **Hold**. |
 | Fix a published product | Edit its row in the Products or Listings tab. Changes go live at the next hourly run. |
-| Remove a product | Set its Status in the Products tab to **Withdrawn**. |
+| Remove a product | On your phone in admin mode (see below), open the product and tap **Withdraw this product** or **Remove from [shop]**. Or set its Status in the Products tab to **Withdrawn**. |
+| Act on a problem report | Use the **Withdraw product**, **Remove from [shop]** or **Dismiss report** buttons in the email you get for each report. Reports are also listed in the Reports tab. |
 | Publish straight away | Happens automatically if `GITHUB_TOKEN` is set (see below). Otherwise GitHub → Actions → Sync products and deploy → **Run workflow**. |
 
 Rows with possible palm-derived ingredients (unspecified vegetable fat, E471, stearates) are tinted red in the Submissions tab, and the words appear in the **Warning words** column. Approving them is fine if the label names no palm oil: the site shows a caution badge.
+
+### Admin mode on your phone
+
+Admin mode adds **Withdraw** and **Remove from shop** buttons to product pages, on your devices only.
+
+1. Make up a long password (for example four random words). In Apps Script, go to **Project Settings → Script properties** and add it as `ADMIN_KEY`.
+2. On your phone, open `https://views360.github.io/palmfree/#/admin`, enter the password and tap **Turn on admin mode**. It's remembered on that phone.
+3. Repeat on any other device you use. To turn it off on a device, open the same page and tap **Turn off admin mode here**.
+
+Withdrawn products stay in the Sheet. To bring one back, set its Status in the Products tab to **Published**. If someone else ever learns the password, change `ADMIN_KEY` and enter the new one on your devices.
 
 ### Publishing approvals straight away (optional)
 

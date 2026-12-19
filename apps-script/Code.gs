@@ -15,6 +15,16 @@
  *                  their email address
  *   dailyJobs      emails you a digest of waiting submissions and deletes
  *                  photos of rejected submissions after 30 days
+ *   notifyAdmin    emails you each new submission with its photo and
+ *                  Approve / Hold / Reject buttons
+ *
+ * Optional script properties (Project Settings → Script properties)
+ *   SITE_URL          https://views360.github.io/palmfree
+ *   TURNSTILE_SECRET  Cloudflare Turnstile secret key
+ *   GITHUB_TOKEN      lets approvals publish the site straight away
+ *   GITHUB_REPO       defaults to views360/palmfree
+ *   ADMIN_KEY         a long password of your choosing; entering it at
+ *                     <site>/#/admin turns on Withdraw buttons on that device
  */
 
 // ---------------------------------------------------------------- settings
@@ -178,6 +188,7 @@ function addDropdowns(ss) {
 function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents)
+    if (body.kind === 'admin') return reply(handleAdmin(body))
     if (!verifyTurnstile(body.turnstileToken)) return reply({ ok: false, error: 'The bot check failed. Reload the page and try again.' })
     if (body.kind === 'submission') return reply(saveSubmission(body))
     if (body.kind === 'report') return reply(saveReport(body))
@@ -192,6 +203,8 @@ function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || ''
   if (action === 'products') return reply({ ok: true, products: publishedProducts() })
   if (action === 'photo') return reply(publishedPhoto(e.parameter.id))
+  if (action === 'review') return reviewPage(e.parameter)
+  if (action === 'report') return reportPage(e.parameter)
   return reply({ ok: true, service: 'palmfree' })
 }
 
@@ -277,6 +290,13 @@ function saveSubmission(b) {
       'Photo file ID': file.getId(),
     }
     appendRow(TABS.submissions, row)
+    const token = Utilities.getUuid()
+    PropertiesService.getScriptProperties().setProperty('review_' + id, token)
+    try {
+      notifyAdmin(row, token, file.getBlob())
+    } catch (err) {
+      console.warn('Notification email failed', err)
+    }
     return { ok: true, id: id }
   } finally {
     lock.releaseLock()
@@ -285,21 +305,35 @@ function saveSubmission(b) {
 
 function saveReport(b) {
   if (!underRateLimit()) return { ok: false, error: 'Too many reports right now. Try again in an hour.' }
+  const productId = clean(b.productId, 40)
+  const product = readTab(TABS.products).find((r) => String(r['Product ID']) === productId)
+  if (!product) return { ok: false, error: 'That product is no longer listed.' }
+  const shop = SHOPS.indexOf(b.shop) >= 0 ? b.shop : ''
+  const reason = safe(clean(b.reason, 120))
+  const details = safe(clean(b.details, 1000))
+  const id = 'r-' + Date.now()
   const lock = LockService.getScriptLock()
   lock.waitLock(20000)
   try {
     appendRow(TABS.reports, {
-      'Report ID': 'r-' + Date.now(),
+      'Report ID': id,
       'Created at': new Date(),
-      'Product ID': clean(b.productId, 40),
-      Reason: safe(clean(b.reason, 120)),
-      Details: safe(clean(b.details, 1000)),
+      'Product ID': productId,
+      Reason: reason,
+      Details: shop ? `Shop: ${shop}. ${details}`.trim() : details,
       Resolved: 'No',
     })
-    return { ok: true }
   } finally {
     lock.releaseLock()
   }
+  const token = Utilities.getUuid()
+  PropertiesService.getScriptProperties().setProperty('report_' + id, token)
+  try {
+    notifyReport(id, token, product, reason, shop, details)
+  } catch (err) {
+    console.warn('Report email failed', err)
+  }
+  return { ok: true }
 }
 
 function appendRow(tab, obj) {
@@ -382,11 +416,13 @@ function onStatusEdit(e) {
   if (sh.getName() !== TABS.submissions || e.range.getRow() < 2) return
   const statusCol = HEADERS.Submissions.indexOf('Status') + 1
   if (e.range.getColumn() > statusCol || e.range.getLastColumn() < statusCol) return
+  let approved = false
   for (let r = e.range.getRow(); r <= e.range.getLastRow(); r++) {
     const status = sh.getRange(r, statusCol).getValue()
-    if (status === 'Approved') approveRow(r)
+    if (status === 'Approved') approved = approveRow(r) || approved
     if (status === 'Rejected') stampReviewed(r)
   }
+  if (approved) triggerPublish()
 }
 
 function stampReviewed(row) {
@@ -405,7 +441,7 @@ function approveRow(row) {
     const values = sh.getRange(row, 1, 1, HEADERS.Submissions.length).getValues()[0]
     const s = {}
     HEADERS.Submissions.forEach((h, i) => (s[h] = values[i]))
-    if (s['Product ID']) return // already done
+    if (s['Product ID']) return false // already done
 
     const norm = (v) => String(v).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
     const products = readTab(TABS.products)
@@ -450,6 +486,8 @@ function approveRow(row) {
       notifySubmitter(s['Email'], s['Brand'] + ' ' + s['Product name'], productId)
       sh.getRange(row, c('Email')).setValue('') // used once, then deleted
     }
+    PropertiesService.getScriptProperties().deleteProperty('review_' + s['Submission ID'])
+    return true
   } finally {
     lock.releaseLock()
   }
@@ -504,4 +542,302 @@ function dailyJobs() {
     }
     if (s['Email']) sh.getRange(s._row, c('Email')).setValue('')
   }
+}
+
+// ------------------------------------------------- review from the email
+
+const esc = (v) =>
+  String(v == null ? '' : v).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch])
+
+/** Emails you each new submission with its photo and one-tap review buttons. */
+function notifyAdmin(row, token, photoBlob) {
+  const name = `${row['Brand']} ${row['Product name']}`
+  const base = ScriptApp.getService().getUrl()
+  const link = (decision) =>
+    `${base}?action=review&id=${encodeURIComponent(row['Submission ID'])}&token=${encodeURIComponent(token)}&decision=${encodeURIComponent(decision)}`
+  const button = (decision, colour) =>
+    `<a href="${link(decision)}" style="display:inline-block;padding:12px 20px;margin:0 8px 8px 0;border-radius:6px;background:${colour};color:#fff;font-weight:bold;text-decoration:none">${decision === 'Approved' ? 'Approve' : decision === 'Rejected' ? 'Reject' : 'Hold'}</a>`
+  const detail = (label, value) =>
+    value ? `<tr><td style="padding:3px 12px 3px 0;color:#4a5a51">${esc(label)}</td><td style="padding:3px 0">${esc(value)}</td></tr>` : ''
+  const warn = row['Warning words']
+    ? `<p style="padding:10px;background:#fdf0d5;color:#9a5a00;border-radius:6px"><b>Check carefully:</b> ${esc(row['Warning words'])}</p>`
+    : ''
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#15241c;max-width:560px">
+    <p style="margin:0 0 4px;color:#4a5a51">${esc(row['Brand'])}</p>
+    <h2 style="margin:0 0 12px">${esc(row['Product name'])}</h2>
+    <table style="border-collapse:collapse;margin-bottom:12px">
+      ${detail('Shop', row['Shop'])}${detail('Section', row['Section'])}${detail('Type', row['Product type'])}
+      ${detail('Variant', row['Variant'])}${detail('Pack size', row['Pack size'])}${detail('Seasonal', row['Seasonal'] === 'Yes' ? row['Season'] || 'Yes' : '')}
+      ${detail('Ingredients typed', row['Ingredients text'])}${detail('Notes', row['Notes'])}${detail('Submitted by', row['Submitter name'])}
+    </table>
+    ${warn}
+    <p><img src="cid:label" alt="Ingredients photo" style="max-width:100%;border:1px solid #d3dad2;border-radius:4px"></p>
+    <p>${button('Approved', '#1d6a46')}${button('Hold', '#4a5a51')}${button('Rejected', '#b3261e')}</p>
+    <p style="color:#4a5a51;font-size:13px">Each button opens a page where you confirm. You can also review in the <a href="${SpreadsheetApp.getActive().getUrl()}">Sheet</a>.</p>
+  </div>`
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: `New palmfree submission: ${name}`,
+    body: `${name} (${row['Shop']}, ${row['Section']}) is waiting for review.\n\n${SpreadsheetApp.getActive().getUrl()}`,
+    htmlBody: html,
+    inlineImages: { label: photoBlob },
+  })
+}
+
+/** The confirm page that the email buttons open. Nothing changes until you press Confirm. */
+function reviewPage(p) {
+  const found = findSubmission(p.id, p.token)
+  const decision = ['Approved', 'Hold', 'Rejected'].indexOf(p.decision) >= 0 ? p.decision : 'Approved'
+  let body
+  if (!found.ok) {
+    body = `<h1>Can’t review this</h1><p>${esc(found.error)}</p>`
+  } else {
+    const s = found.submission
+    const verb = decision === 'Approved' ? 'Approve' : decision === 'Rejected' ? 'Reject' : 'Hold'
+    body = `<p class="muted">${esc(s['Brand'])}</p><h1>${esc(s['Product name'])}</h1>
+      <p>${esc(s['Shop'])}, ${esc(s['Section'])}. Current status: <b>${esc(s['Status'])}</b></p>
+      ${decision === 'Rejected' ? '<label>Reason (saved in Admin notes)<br><input id="note" placeholder="e.g. contains palm oil, photo unreadable"></label>' : ''}
+      ${decision === 'Hold' ? '<label>Note to self (optional)<br><input id="note" placeholder="e.g. check in Tesco"></label>' : ''}
+      <button id="go" class="${decision}">${verb}</button>
+      <p id="msg" role="status"></p>
+      <script>
+        document.getElementById('go').onclick = function () {
+          var btn = this; btn.disabled = true; btn.textContent = 'Saving…'
+          var note = document.getElementById('note')
+          google.script.run
+            .withSuccessHandler(function (r) { btn.remove(); document.getElementById('msg').textContent = r })
+            .withFailureHandler(function (e) { btn.disabled = false; btn.textContent = '${verb}'; document.getElementById('msg').textContent = e.message })
+            .applyDecision(${JSON.stringify(String(p.id))}, ${JSON.stringify(String(p.token))}, ${JSON.stringify(decision)}, note ? note.value : '')
+        }
+      </script>`
+  }
+  const html = `<!doctype html><html><head><style>
+    body{font-family:Arial,sans-serif;color:#15241c;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#4a5a51;margin:0}
+    input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin:6px 0 16px;border:1px solid #d3dad2;border-radius:6px}
+    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#1d6a46}
+    button.Rejected{background:#b3261e}button.Hold{background:#4a5a51}#msg{font-weight:bold;margin-top:16px}
+  </style></head><body>${body}</body></html>`
+  return HtmlService.createHtmlOutput(html).setTitle('palmfree review').addMetaTag('viewport', 'width=device-width, initial-scale=1')
+}
+
+function findSubmission(id, token) {
+  const expected = PropertiesService.getScriptProperties().getProperty('review_' + id)
+  if (!id || !token || !expected || expected !== token)
+    return { ok: false, error: 'This link has expired or was already used. Review it in the Sheet instead.' }
+  const s = readTab(TABS.submissions).find((r) => String(r['Submission ID']) === String(id))
+  if (!s) return { ok: false, error: 'That submission is no longer in the Sheet.' }
+  return { ok: true, submission: s }
+}
+
+/** Called by the confirm page. */
+function applyDecision(id, token, decision, note) {
+  const found = findSubmission(id, token)
+  if (!found.ok) throw new Error(found.error)
+  if (['Approved', 'Hold', 'Rejected'].indexOf(decision) < 0) throw new Error('Unknown decision.')
+  const s = found.submission
+  const sh = SpreadsheetApp.getActive().getSheetByName(TABS.submissions)
+  const c = (h) => HEADERS.Submissions.indexOf(h) + 1
+  sh.getRange(s._row, c('Status')).setValue(decision)
+  if (note) sh.getRange(s._row, c('Admin notes')).setValue(safe(clean(note, 500)))
+  const name = `${s['Brand']} ${s['Product name']}`
+  if (decision === 'Approved') {
+    approveRow(s._row)
+    const now = triggerPublish()
+    return now ? `Approved. ${name} will be on the site in about 2 minutes.` : `Approved. ${name} will be on the site within the hour.`
+  }
+  if (decision === 'Rejected') {
+    stampReviewed(s._row)
+    PropertiesService.getScriptProperties().deleteProperty('review_' + id)
+    return `Rejected. ${name} won’t be published, and its photo will be deleted in 30 days.`
+  }
+  return `On hold. ${name} stays in the Sheet; the buttons in the email still work when you’re ready.`
+}
+
+/**
+ * Starts the GitHub workflow so approved products go live in about 2 minutes
+ * instead of at the next hourly run. Does nothing unless GITHUB_TOKEN is set.
+ */
+function triggerPublish() {
+  const props = PropertiesService.getScriptProperties()
+  const token = props.getProperty('GITHUB_TOKEN')
+  if (!token) return false
+  const repo = props.getProperty('GITHUB_REPO') || 'views360/palmfree'
+  const res = UrlFetchApp.fetch(`https://api.github.com/repos/${repo}/actions/workflows/deploy.yml/dispatches`, {
+    method: 'post',
+    contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
+    payload: JSON.stringify({ ref: 'main' }),
+    muteHttpExceptions: true,
+  })
+  if (res.getResponseCode() !== 204) {
+    console.warn('Publishing failed', res.getResponseCode(), res.getContentText())
+    return false
+  }
+  return true
+}
+
+// ------------------------------------------- reports and removing products
+
+/** Sets a product's Status to Withdrawn so the next publish removes it from the site. */
+function withdrawProduct(productId) {
+  const p = readTab(TABS.products).find((r) => String(r['Product ID']) === String(productId))
+  if (!p) throw new Error('That product isn’t in the Products tab.')
+  SpreadsheetApp.getActive()
+    .getSheetByName(TABS.products)
+    .getRange(p._row, HEADERS.Products.indexOf('Status') + 1)
+    .setValue('Withdrawn')
+  return `${p['Brand']} ${p['Product name']}`
+}
+
+/** Removes one shop from a product. If it was the only shop, the product is withdrawn. */
+function removeListing(productId, shop) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(TABS.listings)
+  const rows = readTab(TABS.listings).filter((l) => String(l['Product ID']) === String(productId))
+  const match = rows.filter((l) => l['Shop'] === shop)
+  if (!match.length) throw new Error(`That product isn’t listed at ${shop}.`)
+  if (rows.length === match.length) return { withdrawn: true, name: withdrawProduct(productId) }
+  // Delete from the bottom up so row numbers stay correct.
+  match.map((l) => l._row).sort((a, b) => b - a).forEach((r) => sh.deleteRow(r))
+  const p = readTab(TABS.products).find((r) => String(r['Product ID']) === String(productId))
+  return { withdrawn: false, name: p ? `${p['Brand']} ${p['Product name']}` : productId }
+}
+
+function publishedWhen(published) {
+  return published ? 'in about 2 minutes' : 'within the hour'
+}
+
+/** Admin actions sent from the website's admin mode. */
+function handleAdmin(b) {
+  const props = PropertiesService.getScriptProperties()
+  const expected = props.getProperty('ADMIN_KEY')
+  if (!expected) return { ok: false, error: 'Admin mode isn’t set up yet: add ADMIN_KEY in the Apps Script’s Script properties.' }
+  const cache = CacheService.getScriptCache()
+  const failures = Number(cache.get('admin-failures') || 0)
+  if (failures >= 10) return { ok: false, error: 'Too many wrong keys. Try again in an hour.' }
+  if (String(b.adminKey || '') !== expected) {
+    cache.put('admin-failures', String(failures + 1), 3600)
+    return { ok: false, error: 'That admin key isn’t right.' }
+  }
+  try {
+    if (b.action === 'check') return { ok: true, message: 'Admin mode is on.' }
+    if (b.action === 'withdraw') {
+      const name = withdrawProduct(b.productId)
+      return { ok: true, message: `Withdrawn. ${name} will disappear from the site ${publishedWhen(triggerPublish())}.` }
+    }
+    if (b.action === 'removeListing') {
+      const r = removeListing(b.productId, b.shop)
+      const when = publishedWhen(triggerPublish())
+      return {
+        ok: true,
+        message: r.withdrawn
+          ? `${b.shop} was its only shop, so ${r.name} has been withdrawn. It will disappear from the site ${when}.`
+          : `Removed ${b.shop} from ${r.name}. The site updates ${when}.`,
+      }
+    }
+    return { ok: false, error: 'Unknown admin action.' }
+  } catch (err) {
+    return { ok: false, error: err.message }
+  }
+}
+
+/** Emails you each problem report with one-tap buttons. */
+function notifyReport(reportId, token, product, reason, shop, details) {
+  const name = `${product['Brand']} ${product['Product name']}`
+  const base = ScriptApp.getService().getUrl()
+  const site = (PropertiesService.getScriptProperties().getProperty('SITE_URL') || '').replace(/\/$/, '')
+  const link = (decision) =>
+    `${base}?action=report&id=${encodeURIComponent(reportId)}&token=${encodeURIComponent(token)}&decision=${decision}`
+  const button = (decision, label, colour) =>
+    `<a href="${link(decision)}" style="display:inline-block;padding:12px 20px;margin:0 8px 8px 0;border-radius:6px;background:${colour};color:#fff;font-weight:bold;text-decoration:none">${esc(label)}</a>`
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#15241c;max-width:560px">
+    <p style="margin:0 0 4px;color:#4a5a51">Problem report</p>
+    <h2 style="margin:0 0 12px">${esc(name)}</h2>
+    <p><b>${esc(reason)}</b></p>
+    ${details ? `<p>${esc(details)}</p>` : ''}
+    ${site ? `<p><a href="${site}/#/product/${encodeURIComponent(product['Product ID'])}">See it on the site</a></p>` : ''}
+    <p>${button('withdraw', 'Withdraw product', '#b3261e')}${shop ? button('removeListing', `Remove from ${shop}`, '#9a5a00') : ''}${button('dismiss', 'Dismiss report', '#4a5a51')}</p>
+    <p style="color:#4a5a51;font-size:13px">Each button opens a page where you confirm.</p>
+  </div>`
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: `palmfree report: ${name}`,
+    body: `${name}: ${reason}\n${details}\n\n${SpreadsheetApp.getActive().getUrl()}`,
+    htmlBody: html,
+  })
+}
+
+function findReport(id, token) {
+  const expected = PropertiesService.getScriptProperties().getProperty('report_' + id)
+  if (!id || !token || !expected || expected !== token)
+    return { ok: false, error: 'This link has expired or was already used. Check the Reports tab in the Sheet instead.' }
+  const r = readTab(TABS.reports).find((x) => String(x['Report ID']) === String(id))
+  if (!r) return { ok: false, error: 'That report is no longer in the Sheet.' }
+  return { ok: true, report: r }
+}
+
+/** The confirm page that the report email buttons open. */
+function reportPage(p) {
+  const found = findReport(p.id, p.token)
+  const decision = ['withdraw', 'removeListing', 'dismiss'].indexOf(p.decision) >= 0 ? p.decision : 'dismiss'
+  let body
+  if (!found.ok) {
+    body = `<h1>Can’t act on this report</h1><p>${esc(found.error)}</p>`
+  } else {
+    const r = found.report
+    const product = readTab(TABS.products).find((x) => String(x['Product ID']) === String(r['Product ID']))
+    const name = product ? `${product['Brand']} ${product['Product name']}` : r['Product ID']
+    const shop = (String(r['Details']).match(/^Shop: ([^.]+)\./) || [])[1] || ''
+    const verb = decision === 'withdraw' ? 'Withdraw product' : decision === 'removeListing' ? `Remove from ${shop}` : 'Dismiss report'
+    body = `<p class="muted">Problem report</p><h1>${esc(name)}</h1>
+      <p><b>${esc(r['Reason'])}</b></p>${r['Details'] ? `<p>${esc(r['Details'])}</p>` : ''}
+      <button id="go" class="${decision}">${esc(verb)}</button>
+      <p id="msg" role="status"></p>
+      <script>
+        document.getElementById('go').onclick = function () {
+          var btn = this; btn.disabled = true; btn.textContent = 'Saving…'
+          google.script.run
+            .withSuccessHandler(function (m) { btn.remove(); document.getElementById('msg').textContent = m })
+            .withFailureHandler(function (e) { btn.disabled = false; btn.textContent = ${JSON.stringify(verb)}; document.getElementById('msg').textContent = e.message })
+            .applyReportDecision(${JSON.stringify(String(p.id))}, ${JSON.stringify(String(p.token))}, ${JSON.stringify(decision)})
+        }
+      </script>`
+  }
+  const html = `<!doctype html><html><head><style>
+    body{font-family:Arial,sans-serif;color:#15241c;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#4a5a51;margin:0}
+    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#4a5a51}
+    button.withdraw{background:#b3261e}button.removeListing{background:#9a5a00}#msg{font-weight:bold;margin-top:16px}
+  </style></head><body>${body}</body></html>`
+  return HtmlService.createHtmlOutput(html).setTitle('palmfree report').addMetaTag('viewport', 'width=device-width, initial-scale=1')
+}
+
+/** Called by the report confirm page. */
+function applyReportDecision(id, token, decision) {
+  const found = findReport(id, token)
+  if (!found.ok) throw new Error(found.error)
+  const r = found.report
+  let message
+  if (decision === 'withdraw') {
+    const name = withdrawProduct(r['Product ID'])
+    message = `Withdrawn. ${name} will disappear from the site ${publishedWhen(triggerPublish())}.`
+  } else if (decision === 'removeListing') {
+    const shop = (String(r['Details']).match(/^Shop: ([^.]+)\./) || [])[1]
+    if (!shop) throw new Error('This report doesn’t name a shop.')
+    const res = removeListing(r['Product ID'], shop)
+    const when = publishedWhen(triggerPublish())
+    message = res.withdrawn
+      ? `${shop} was its only shop, so ${res.name} has been withdrawn. It will disappear from the site ${when}.`
+      : `Removed ${shop} from ${res.name}. The site updates ${when}.`
+  } else if (decision === 'dismiss') {
+    message = 'Report dismissed. Nothing on the site has changed.'
+  } else {
+    throw new Error('Unknown decision.')
+  }
+  SpreadsheetApp.getActive()
+    .getSheetByName(TABS.reports)
+    .getRange(r._row, HEADERS.Reports.indexOf('Resolved') + 1)
+    .setValue('Yes')
+  PropertiesService.getScriptProperties().deleteProperty('report_' + id)
+  return message
 }

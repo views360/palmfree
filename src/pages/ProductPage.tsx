@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Product } from '../types'
 import { Badge, Tick } from '../components/ProductCard'
 import { Ingredients } from '../components/Ingredients'
@@ -7,8 +7,9 @@ import { href } from '../lib/router'
 import { send, submissionsEnabled } from '../lib/api'
 import { RECHECK_AFTER_DAYS } from '../config'
 import { Turnstile } from '../components/Turnstile'
+import { useAdminKey } from '../lib/admin'
 
-export function ProductPage({ product: p }: { product: Product | undefined }) {
+export function ProductPage({ product: p, openReport = false }: { product: Product | undefined; openReport?: boolean }) {
   const [zoom, setZoom] = useState(false)
   if (!p) {
     return (
@@ -108,7 +109,8 @@ export function ProductPage({ product: p }: { product: Product | undefined }) {
             )}
           </dl>
 
-          <ReportProblem product={p} />
+          <AdminPanel product={p} />
+          <ReportProblem product={p} startOpen={openReport} />
         </div>
 
         <figure className="lg:sticky lg:top-24 lg:self-start">
@@ -152,51 +154,95 @@ export function ProductPage({ product: p }: { product: Product | undefined }) {
 }
 
 const REASONS = [
-  'The recipe now contains palm oil',
-  'The details are wrong',
-  'It is no longer sold in this shop',
-  'Something else',
-]
+  { id: 'palm', label: 'It now contains palm oil' },
+  { id: 'gone', label: 'It’s no longer sold in a shop' },
+  { id: 'wrong', label: 'Some details are wrong' },
+  { id: 'other', label: 'Something else' },
+] as const
 
-function ReportProblem({ product }: { product: Product }) {
-  const [open, setOpen] = useState(false)
-  const [reason, setReason] = useState(REASONS[0])
+function ReportProblem({ product, startOpen }: { product: Product; startOpen: boolean }) {
+  const shops = [...new Set(product.listings.map((l) => l.shop))]
+  const [open, setOpen] = useState(startOpen)
+  const [reason, setReason] = useState<(typeof REASONS)[number]['id']>('palm')
+  const [shop, setShop] = useState(shops[0] ?? '')
   const [details, setDetails] = useState('')
   const [token, setToken] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent' | { error: string }>('idle')
+  const ref = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (startOpen) requestAnimationFrame(() => ref.current?.scrollIntoView({ block: 'start' }))
+  }, [startOpen])
 
   if (!submissionsEnabled) return null
   if (state === 'sent') {
-    return <p className="mt-8 rounded-md bg-leaf-soft p-4">Thanks. Your report has been sent and this entry will be checked.</p>
+    return (
+      <p ref={ref as React.RefObject<HTMLParagraphElement>} className="mt-8 max-w-2xl scroll-mt-24 rounded-md bg-leaf-soft p-4">
+        Thanks. Your report has been sent and this entry will be checked.
+      </p>
+    )
   }
   return (
-    <div className="mt-8 max-w-2xl">
+    <div ref={ref} className="mt-8 max-w-2xl scroll-mt-24">
       {!open ? (
-        <button className="underline text-ink-soft hover:text-ink" onClick={() => setOpen(true)}>
-          Report a problem with this entry
+        <button className="btn-quiet" onClick={() => setOpen(true)}>
+          Report a problem
         </button>
       ) : (
         <form
-          className="space-y-3 rounded-md border border-line bg-card p-4"
+          className="space-y-4 rounded-md border border-line bg-card p-4"
           onSubmit={async (e) => {
             e.preventDefault()
             setState('sending')
-            const r = await send({ kind: 'report', productId: product.id, reason, details, turnstileToken: token })
+            const label = REASONS.find((r) => r.id === reason)!.label
+            const r = await send({
+              kind: 'report',
+              productId: product.id,
+              reason: reason === 'gone' ? `No longer sold in ${shop}` : label,
+              shop: reason === 'gone' ? shop : '',
+              details,
+              turnstileToken: token,
+            })
             setState(r.ok ? 'sent' : { error: r.error })
           }}
         >
-          <h2 className="font-display text-xl font-semibold">Report a problem</h2>
-          <label className="block">
-            <span className="label">What’s wrong?</span>
-            <select className="field" value={reason} onChange={(e) => setReason(e.target.value)}>
+          <div>
+            <h2 className="font-display text-xl font-semibold">Report a problem</h2>
+            <p className="text-ink-soft">
+              {product.brand} {product.name}
+            </p>
+          </div>
+          <fieldset>
+            <legend className="label">What’s changed?</legend>
+            <div className="space-y-2">
               {REASONS.map((r) => (
-                <option key={r}>{r}</option>
+                <label key={r.id} className="flex items-center gap-2">
+                  <input type="radio" name="reason" className="h-5 w-5 accent-leaf" checked={reason === r.id} onChange={() => setReason(r.id)} />
+                  {r.label}
+                </label>
               ))}
-            </select>
-          </label>
+            </div>
+          </fieldset>
+          {reason === 'gone' && shops.length > 1 && (
+            <label className="block max-w-xs">
+              <span className="label">Which shop?</span>
+              <select className="field" value={shop} onChange={(e) => setShop(e.target.value)}>
+                {shops.map((s) => (
+                  <option key={s}>{s}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {reason === 'gone' && shops.length === 1 && <p className="text-ink-soft">Shop: {shops[0]}</p>}
           <label className="block">
             <span className="label">Details (optional)</span>
-            <textarea className="field" rows={3} value={details} onChange={(e) => setDetails(e.target.value)} />
+            <textarea
+              className="field"
+              rows={3}
+              value={details}
+              onChange={(e) => setDetails(e.target.value)}
+              placeholder={reason === 'palm' ? 'e.g. the new pack lists palm fat' : ''}
+            />
           </label>
           <Turnstile onToken={setToken} />
           {typeof state === 'object' && <p className="text-palm">{state.error}</p>}
@@ -211,5 +257,59 @@ function ReportProblem({ product }: { product: Product }) {
         </form>
       )}
     </div>
+  )
+}
+
+/** Shown only on a device where you have entered the admin key (#/admin). */
+function AdminPanel({ product }: { product: Product }) {
+  const adminKey = useAdminKey()
+  const [confirming, setConfirming] = useState<string>('')
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState<{ ok: boolean; text: string }>()
+  if (!adminKey || !submissionsEnabled) return null
+  const shops = [...new Set(product.listings.map((l) => l.shop))]
+
+  async function run(action: 'withdraw' | 'removeListing', shop?: string) {
+    setBusy(true)
+    const r = await send({ kind: 'admin', action, productId: product.id, shop, adminKey })
+    setBusy(false)
+    setConfirming('')
+    setResult(r.ok ? { ok: true, text: r.message ?? 'Done.' } : { ok: false, text: r.error })
+  }
+
+  const actions = [
+    { id: 'withdraw', label: 'Withdraw this product', confirm: 'Yes, withdraw it', run: () => run('withdraw') },
+    ...(shops.length > 1
+      ? shops.map((s) => ({ id: `shop-${s}`, label: `Remove from ${s}`, confirm: `Yes, remove from ${s}`, run: () => run('removeListing', s) }))
+      : []),
+  ]
+
+  return (
+    <section aria-label="Admin" className="mt-8 max-w-2xl rounded-md border-2 border-dashed border-ink-soft/50 p-4">
+      <h2 className="font-display text-xl font-semibold">Admin</h2>
+      <p className="hint">Only you see this. Withdrawn products stay in the Sheet and can be restored by setting their Status back to Published.</p>
+      {result ? (
+        <p className={`mt-3 font-bold ${result.ok ? 'text-leaf' : 'text-palm'}`}>{result.text}</p>
+      ) : (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {actions.map((a) =>
+            confirming === a.id ? (
+              <span key={a.id} className="flex flex-wrap gap-2">
+                <button className="btn bg-palm text-white" disabled={busy} onClick={a.run}>
+                  {busy ? 'Saving…' : a.confirm}
+                </button>
+                <button className="btn-quiet" disabled={busy} onClick={() => setConfirming('')}>
+                  Cancel
+                </button>
+              </span>
+            ) : (
+              <button key={a.id} className="btn-quiet" disabled={busy || Boolean(confirming)} onClick={() => setConfirming(a.id)}>
+                {a.label}
+              </button>
+            ),
+          )}
+        </div>
+      )}
+    </section>
   )
 }

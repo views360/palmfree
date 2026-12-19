@@ -26,11 +26,21 @@ export type ReportPayload = {
   kind: 'report'
   productId: string
   reason: string
+  /** The shop concerned, for "no longer sold" reports */
+  shop: string
   details: string
   turnstileToken: string
 }
 
-type Reply = { ok: true; id?: string } | { ok: false; error: string }
+export type AdminPayload = {
+  kind: 'admin'
+  action: 'withdraw' | 'removeListing' | 'check'
+  productId: string
+  shop?: string
+  adminKey: string
+}
+
+type Reply = { ok: true; id?: string; message?: string } | { ok: false; error: string }
 
 export const submissionsEnabled = Boolean(SUBMIT_URL)
 
@@ -38,7 +48,7 @@ export const submissionsEnabled = Boolean(SUBMIT_URL)
  * Send to the Apps Script web app. The body is sent as text/plain so the
  * browser makes a "simple" request, which Apps Script can answer.
  */
-export async function send(payload: SubmissionPayload | ReportPayload): Promise<Reply> {
+export async function send(payload: SubmissionPayload | ReportPayload | AdminPayload): Promise<Reply> {
   if (!SUBMIT_URL) return { ok: false, error: 'Submissions are not switched on yet.' }
   let res: Response
   try {

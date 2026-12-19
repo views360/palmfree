@@ -29,11 +29,11 @@ export function ProductCard({ product: p }: { product: Product }) {
   const stale = (daysSince(p.lastVerified ?? p.addedAt) ?? 0) > RECHECK_AFTER_DAYS
   const variant = variantLine(p)
 
+  const link = `/product/${encodeURIComponent(p.id)}`
+
   return (
-    <a
-      href={href(`/product/${encodeURIComponent(p.id)}`)}
-      className="group flex flex-col overflow-hidden rounded-[3px] border border-line bg-card shadow-[0_1px_0_var(--color-line)] hover:border-ink-soft"
-    >
+    <div className="flex flex-1 flex-col overflow-hidden rounded-[3px] border border-line bg-card shadow-[0_1px_0_var(--color-line)] has-[a.main:hover]:border-ink-soft">
+    <a href={href(link)} className="main group flex flex-1 flex-col">
       <div className="flex items-center justify-between gap-3 bg-ticket px-3 py-1.5 text-sm font-bold">
         <span className="inline-flex items-center gap-1">
           <Tick /> No palm oil
@@ -73,5 +73,12 @@ export function ProductCard({ product: p }: { product: Product }) {
         )}
       </div>
     </a>
+    <a
+      href={href(link, new URLSearchParams({ report: '1' }))}
+      className="border-t border-line px-3 py-1.5 text-sm text-ink-soft hover:bg-paper hover:text-ink"
+    >
+      Report a problem
+    </a>
+    </div>
   )
 }
