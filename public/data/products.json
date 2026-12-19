@@ -1,21 +1,6 @@
 {
-  "generatedAt": "2026-12-19T23:35:11.356Z",
+  "generatedAt": "2026-12-19T23:35:51.306Z",
   "products": [
-    {
-      "id": "p-0002",
-      "brand": "Rivercote",
-      "ownBrandOf": "Lidl",
-      "name": "Savoury Crackers",
-      "type": "Savoury Crackers & Rice Cakes",
-      "subtype": "Lightly Salted",
-      "seasonal": false,
-      "listings": [
-        {
-          "shop": "Lidl",
-          "section": "Crisps, Nuts & Savoury Snacks"
-        }
-      ]
-    },
     {
       "id": "p-0005",
       "brand": "Tower Gate",
