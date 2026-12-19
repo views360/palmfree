@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:12:35.884Z",
+  "generatedAt": "2026-12-19T22:46:38.511Z",
   "products": [
     {
       "id": "p-0001",
@@ -80,6 +80,25 @@
       "addedBy": "Kelvin",
       "lastVerified": "2026-12-19",
       "photo": "photos/p-0005.webp"
+    },
+    {
+      "id": "p-0006",
+      "brand": "Moser Roth",
+      "name": "Dark Chocolate",
+      "type": "Chocolate",
+      "subtype": "0.85",
+      "packSize": "125 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Confectionery & Sweets"
+        }
+      ],
+      "addedAt": "2026-12-19",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-19",
+      "photo": "photos/p-0006.webp"
     }
   ]
 }
