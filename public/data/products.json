@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:46:38.511Z",
+  "generatedAt": "2026-12-19T22:55:07.617Z",
   "products": [
     {
       "id": "p-0001",
@@ -99,6 +99,24 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-19",
       "photo": "photos/p-0006.webp"
+    },
+    {
+      "id": "p-0007",
+      "brand": "Asda",
+      "name": "Multigrain Crackers",
+      "type": "Savoury Crackers & Rice Cakes",
+      "packSize": "185g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Asda",
+          "section": "Crisps, Nuts & Savoury Snacks"
+        }
+      ],
+      "addedAt": "2026-12-19",
+      "addedBy": "Kelvin",
+      "lastVerified": "2026-12-19",
+      "photo": "photos/p-0007.webp"
     }
   ]
 }
