@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T22:05:28.143Z",
+  "generatedAt": "2026-12-19T22:12:35.884Z",
   "products": [
     {
       "id": "p-0001",
@@ -62,6 +62,24 @@
           "section": "Confectionery & Sweets"
         }
       ]
+    },
+    {
+      "id": "p-0005",
+      "brand": "Tower Gate",
+      "name": "Caramelised Biscuits",
+      "type": "Biscuits & Cookies",
+      "packSize": "250 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Biscuits, Cakes & Cereal Bars"
+        }
+      ],
+      "addedAt": "2026-12-19",
+      "addedBy": "Kelvin",
+      "lastVerified": "2026-12-19",
+      "photo": "photos/p-0005.webp"
     }
   ]
 }
