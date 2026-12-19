@@ -3,8 +3,8 @@ import type { Product } from '../types'
 import { SEASONS, SECTIONS, SHOPS, typesForSection } from '../data/lists'
 import { preparePhoto, type PreparedPhoto } from '../lib/image'
 import { readIngredients, type OcrProgress } from '../lib/ocr'
-import { findFlags } from '../lib/ingredients'
-import { Ingredients, LabelCheck } from '../components/Ingredients'
+import { findFlags, flaggedWords } from '../lib/ingredients'
+import { LabelCheck } from '../components/Ingredients'
 import { Turnstile } from '../components/Turnstile'
 import { send, submissionsEnabled } from '../lib/api'
 import { href } from '../lib/router'
@@ -260,7 +260,7 @@ export function SubmitPage({ products }: { products: Product[] }) {
                 <p className={`mt-2 ${ocr.lowConfidence ? 'text-caution' : 'text-leaf'}`} aria-live="polite">
                   {ocr.lowConfidence
                     ? 'Parts of the photo were hard to read. Check the text against the label and correct it.'
-                    : 'Copied. Check it against the label: curved or shiny packs can be misread.'}
+                    : 'Copied into the Ingredients box below. Check it against the label: curved or shiny packs can be misread.'}
                 </p>
               )}
               {typeof ocr === 'object' && 'error' in ocr && <p className="mt-2 text-palm">{ocr.error}</p>}
@@ -268,6 +268,11 @@ export function SubmitPage({ products }: { products: Product[] }) {
           )}
           <label className="mt-5 block">
             <span className="label">Ingredients (optional)</span>
+            <span className="mb-2 block text-sm text-ink-soft">
+              {typeof ocr === 'object' && 'done' in ocr
+                ? 'Copied from your photo. Read it against the label and correct any wrong words in this box.'
+                : 'Type them in, or use “Copy ingredients from photo” above. You can edit the text in this box.'}
+            </span>
             <textarea
               className="field"
               rows={form.ingredients.length > 160 ? 6 : 3}
@@ -276,20 +281,7 @@ export function SubmitPage({ products }: { products: Product[] }) {
               placeholder="Sugar, cocoa butter, whole milk powder…"
             />
           </label>
-          {form.ingredients.trim() && (
-            <div className="mt-3 rounded-md border border-line bg-card p-3 text-[0.95rem]">
-              <Ingredients text={form.ingredients} />
-              {flags.palm.length > 0 && (
-                <p className="mt-2 font-bold text-palm">Palm oil is listed, so this product can’t be added.</p>
-              )}
-              {flags.palm.length === 0 && flags.caution.length > 0 && (
-                <p className="mt-2 text-caution">
-                  Check carefully: {flags.caution.join('; ')}. These are often from palm. If the label doesn’t say
-                  which plant, the product can still be listed with a caution note.
-                </p>
-              )}
-            </div>
-          )}
+          {form.ingredients.trim() && <WordCheck text={form.ingredients} />}
         </Step>
 
         <Step n={2} title="What is it?">
@@ -432,6 +424,43 @@ export function SubmitPage({ products }: { products: Product[] }) {
         </div>
       </form>
     </div>
+  )
+}
+
+/** A short verdict under the ingredients box: which words, if any, need a closer look. */
+function WordCheck({ text }: { text: string }) {
+  const words = flaggedWords(text)
+  const chips = (list: string[], tone: string) =>
+    list.map((w) => (
+      <strong key={w} className={`mr-1.5 inline-block rounded px-1.5 ${tone}`}>
+        {w}
+      </strong>
+    ))
+  if (words.palm.length) {
+    return (
+      <p className="mt-3 rounded-md bg-palm-soft p-3 text-[0.95rem]" aria-live="polite">
+        <span className="font-bold text-palm">Palm oil found: </span>
+        {chips(words.palm, 'bg-card text-palm')}
+        <br />
+        This product can’t be added. If the box has misread the label, correct it above.
+      </p>
+    )
+  }
+  if (words.caution.length) {
+    return (
+      <p className="mt-3 rounded-md bg-caution-soft p-3 text-[0.95rem]" aria-live="polite">
+        <span className="font-bold text-caution">Words to check: </span>
+        {chips(words.caution, 'bg-card text-caution')}
+        <br />
+        These are often made from palm. If the label doesn’t say which plant, the product can still be listed with a caution
+        note.
+      </p>
+    )
+  }
+  return (
+    <p className="mt-2 text-[0.95rem] text-leaf" aria-live="polite">
+      No palm oil or words to check found in this text.
+    </p>
   )
 }
 

@@ -65,3 +65,15 @@ export function findFlags(text: string): { palm: string[]; caution: string[] } {
   }
   return { palm: [...palm], caution: [...caution] }
 }
+
+/** The flagged words as they appear in the text, without repeats, e.g. ["vegetable fat", "E471"]. */
+export function flaggedWords(text: string): { palm: string[]; caution: string[] } {
+  const palm = new Map<string, string>()
+  const caution = new Map<string, string>()
+  for (const s of highlight(text)) {
+    if (!s.level) continue
+    const word = s.text.replace(/\s+/g, ' ')
+    ;(s.level === 'palm' ? palm : caution).set(word.toLowerCase(), word)
+  }
+  return { palm: [...palm.values()], caution: [...caution.values()] }
+}

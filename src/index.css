@@ -53,11 +53,45 @@
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
+      animation: none !important;
       transition-duration: 0.01ms !important;
     }
   }
 }
+
+/* Hero rainforest: trees lean gently from their base, crowns and vines move a
+   little more, canopy layers drift sideways, foreground leaves nod. */
+@keyframes canopy-sway {
+  from { transform: rotate(-0.8deg); }
+  to { transform: rotate(0.9deg); }
+}
+@keyframes canopy-rustle {
+  from { transform: rotate(-1.6deg) scale(1); }
+  to { transform: rotate(1.8deg) scale(1.015); }
+}
+@keyframes canopy-drift {
+  from { transform: translateX(-4px); }
+  to { transform: translateX(5px); }
+}
+@keyframes canopy-swing {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+@keyframes canopy-nod {
+  from { transform: rotate(-4deg); }
+  to { transform: rotate(3deg); }
+}
+.canopy-tree,
+.canopy-crown,
+.canopy-vine,
+.canopy-leaf {
+  transform-box: view-box;
+}
+.canopy-tree { animation: canopy-sway 8s ease-in-out infinite alternate; }
+.canopy-crown { animation: canopy-rustle 5s ease-in-out infinite alternate; }
+.canopy-drift { animation: canopy-drift 10s ease-in-out infinite alternate; }
+.canopy-vine { animation: canopy-swing 3.8s ease-in-out infinite alternate; }
+.canopy-leaf { animation: canopy-nod 4.6s ease-in-out infinite alternate; }
 
 @utility field {
   display: block;
