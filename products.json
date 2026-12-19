@@ -1,0 +1,47 @@
+{
+  "generatedAt": null,
+  "products": [
+    {
+      "id": "p-0001",
+      "brand": "Fin Carré",
+      "ownBrandOf": "Lidl",
+      "name": "Fruit & Nut Milk Chocolate",
+      "type": "Chocolate",
+      "subtype": "Milk",
+      "seasonal": false,
+      "listings": [{ "shop": "Lidl", "section": "Confectionery & Sweets" }]
+    },
+    {
+      "id": "p-0002",
+      "brand": "Rivercote",
+      "ownBrandOf": "Lidl",
+      "name": "Savoury Crackers",
+      "type": "Savoury Crackers & Rice Cakes",
+      "subtype": "Lightly Salted",
+      "seasonal": false,
+      "listings": [{ "shop": "Lidl", "section": "Crisps, Nuts & Savoury Snacks" }]
+    },
+    {
+      "id": "p-0003",
+      "brand": "Divine Chocolate",
+      "name": "Deliciously Rich Dark Chocolate",
+      "type": "Chocolate",
+      "subtype": "Dark",
+      "cocoaPercent": 70,
+      "packSize": "90 g",
+      "seasonal": false,
+      "listings": [{ "shop": "Asda", "section": "Confectionery & Sweets" }]
+    },
+    {
+      "id": "p-0004",
+      "brand": "Tony's Chocolonely",
+      "name": "Milk Chocolate",
+      "type": "Chocolate",
+      "subtype": "Milk",
+      "cocoaPercent": 32,
+      "packSize": "180 g",
+      "seasonal": false,
+      "listings": [{ "shop": "Asda", "section": "Confectionery & Sweets" }]
+    }
+  ]
+}
