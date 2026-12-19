@@ -1,21 +1,6 @@
 {
-  "generatedAt": "2026-12-19T23:31:43.745Z",
+  "generatedAt": "2026-12-19T23:33:46.802Z",
   "products": [
-    {
-      "id": "p-0001",
-      "brand": "Fin Carré",
-      "ownBrandOf": "Lidl",
-      "name": "Fruit & Nut Milk Chocolate",
-      "type": "Chocolate",
-      "subtype": "Milk",
-      "seasonal": false,
-      "listings": [
-        {
-          "shop": "Lidl",
-          "section": "Confectionery & Sweets"
-        }
-      ]
-    },
     {
       "id": "p-0002",
       "brand": "Rivercote",
