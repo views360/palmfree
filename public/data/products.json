@@ -1,5 +1,5 @@
 {
-  "generatedAt": null,
+  "generatedAt": "2026-12-19T22:05:28.143Z",
   "products": [
     {
       "id": "p-0001",
@@ -9,7 +9,12 @@
       "type": "Chocolate",
       "subtype": "Milk",
       "seasonal": false,
-      "listings": [{ "shop": "Lidl", "section": "Confectionery & Sweets" }]
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Confectionery & Sweets"
+        }
+      ]
     },
     {
       "id": "p-0002",
@@ -19,7 +24,12 @@
       "type": "Savoury Crackers & Rice Cakes",
       "subtype": "Lightly Salted",
       "seasonal": false,
-      "listings": [{ "shop": "Lidl", "section": "Crisps, Nuts & Savoury Snacks" }]
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Crisps, Nuts & Savoury Snacks"
+        }
+      ]
     },
     {
       "id": "p-0003",
@@ -27,10 +37,15 @@
       "name": "Deliciously Rich Dark Chocolate",
       "type": "Chocolate",
       "subtype": "Dark",
-      "cocoaPercent": 70,
       "packSize": "90 g",
+      "cocoaPercent": 70,
       "seasonal": false,
-      "listings": [{ "shop": "Asda", "section": "Confectionery & Sweets" }]
+      "listings": [
+        {
+          "shop": "Asda",
+          "section": "Confectionery & Sweets"
+        }
+      ]
     },
     {
       "id": "p-0004",
@@ -38,10 +53,15 @@
       "name": "Milk Chocolate",
       "type": "Chocolate",
       "subtype": "Milk",
-      "cocoaPercent": 32,
       "packSize": "180 g",
+      "cocoaPercent": 32,
       "seasonal": false,
-      "listings": [{ "shop": "Asda", "section": "Confectionery & Sweets" }]
+      "listings": [
+        {
+          "shop": "Asda",
+          "section": "Confectionery & Sweets"
+        }
+      ]
     }
   ]
 }
