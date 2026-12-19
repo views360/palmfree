@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T23:33:46.802Z",
+  "generatedAt": "2026-12-19T23:35:11.356Z",
   "products": [
     {
       "id": "p-0002",
@@ -13,22 +13,6 @@
         {
           "shop": "Lidl",
           "section": "Crisps, Nuts & Savoury Snacks"
-        }
-      ]
-    },
-    {
-      "id": "p-0004",
-      "brand": "Tony's Chocolonely",
-      "name": "Milk Chocolate",
-      "type": "Chocolate",
-      "subtype": "Milk",
-      "packSize": "180 g",
-      "cocoaPercent": 32,
-      "seasonal": false,
-      "listings": [
-        {
-          "shop": "Asda",
-          "section": "Confectionery & Sweets"
         }
       ]
     },
