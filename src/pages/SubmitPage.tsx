@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Product } from '../types'
 import { SEASONS, SECTIONS, SHOPS, typesForSection } from '../data/lists'
 import { preparePhoto, type PreparedPhoto } from '../lib/image'
+import { readIngredients, type OcrProgress } from '../lib/ocr'
 import { findFlags } from '../lib/ingredients'
 import { Ingredients, LabelCheck } from '../components/Ingredients'
 import { Turnstile } from '../components/Turnstile'
@@ -54,6 +55,7 @@ export function SubmitPage({ products }: { products: Product[] }) {
   const [photo, setPhoto] = useState<PreparedPhoto>()
   const [photoError, setPhotoError] = useState('')
   const [preparing, setPreparing] = useState(false)
+  const [ocr, setOcr] = useState<'idle' | OcrProgress | { done: true; lowConfidence: boolean } | { error: string }>('idle')
   const [errors, setErrors] = useState<string[]>([])
   const [token, setToken] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'sent'>('idle')
@@ -73,6 +75,7 @@ export function SubmitPage({ products }: { products: Product[] }) {
   async function onPhoto(file: File | undefined) {
     if (!file) return
     setPhotoError('')
+    setOcr('idle')
     setPreparing(true)
     try {
       setPhoto(await preparePhoto(file))
@@ -81,6 +84,22 @@ export function SubmitPage({ products }: { products: Product[] }) {
       setPhotoError(e instanceof Error ? e.message : String(e))
     } finally {
       setPreparing(false)
+    }
+  }
+
+  async function onReadPhoto() {
+    if (!photo) return
+    setOcr({ stage: 'loading', percent: 0 })
+    try {
+      const r = await readIngredients(photo.dataUrl, setOcr)
+      if (!r.ingredients) {
+        setOcr({ error: 'No text could be read from this photo. Type the ingredients instead, or take a sharper photo.' })
+        return
+      }
+      set('ingredients', r.ingredients)
+      setOcr({ done: true, lowConfidence: r.confidence < 70 })
+    } catch {
+      setOcr({ error: 'The text reader couldn’t start. Check your connection, or type the ingredients instead.' })
     }
   }
 
@@ -221,11 +240,37 @@ export function SubmitPage({ products }: { products: Product[] }) {
               </p>
             </div>
           )}
+          {photo && (
+            <div className="mt-5 rounded-md border border-line bg-card p-4">
+              {typeof ocr === 'object' && 'stage' in ocr ? (
+                <p aria-live="polite">
+                  {ocr.stage === 'loading'
+                    ? 'Getting the text reader ready… (the first time downloads about 5 MB)'
+                    : `Reading the label… ${ocr.percent}%`}
+                </p>
+              ) : (
+                <>
+                  <button type="button" className="btn-quiet" onClick={onReadPhoto}>
+                    {form.ingredients.trim() ? 'Replace with text from photo' : 'Copy ingredients from photo'}
+                  </button>
+                  <p className="hint">Reads the photo on your phone and fills in the box below. Nothing is uploaded until you send.</p>
+                </>
+              )}
+              {typeof ocr === 'object' && 'done' in ocr && (
+                <p className={`mt-2 ${ocr.lowConfidence ? 'text-caution' : 'text-leaf'}`} aria-live="polite">
+                  {ocr.lowConfidence
+                    ? 'Parts of the photo were hard to read. Check the text against the label and correct it.'
+                    : 'Copied. Check it against the label: curved or shiny packs can be misread.'}
+                </p>
+              )}
+              {typeof ocr === 'object' && 'error' in ocr && <p className="mt-2 text-palm">{ocr.error}</p>}
+            </div>
+          )}
           <label className="mt-5 block">
-            <span className="label">Type the ingredients (optional)</span>
+            <span className="label">Ingredients (optional)</span>
             <textarea
               className="field"
-              rows={3}
+              rows={form.ingredients.length > 160 ? 6 : 3}
               value={form.ingredients}
               onChange={(e) => set('ingredients', e.target.value)}
               placeholder="Sugar, cocoa butter, whole milk powder…"

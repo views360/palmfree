@@ -121,6 +121,7 @@ SUBMIT_URL=... node scripts/sync.mjs   # pull products from the Sheet by hand
 | `src/lib/ingredients.ts` | Palm and caution word rules (mirrored in `Code.gs`) |
 | `src/lib/search.ts` | MiniSearch index and filters |
 | `src/lib/image.ts` | In-browser photo shrinking (also removes location data) |
+| `src/lib/ocr.ts` | "Copy ingredients from photo": reads the label with Tesseract.js on the phone |
 | `public/data/products.json` | The product list the site searches; written by the sync job |
 | `public/sw.js` | Offline support |
 | `apps-script/` | The Google Apps Script back end |
