@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import type { Product } from '../types'
 import { ProductCard } from '../components/ProductCard'
 import {
@@ -7,6 +7,7 @@ import {
   facetCounts,
   filtersFromParams,
   filtersToParams,
+  byNewest,
   runSearch,
   type Filters,
 } from '../lib/search'
@@ -15,11 +16,47 @@ import { SECTIONS, SHOPS, TYPE_NAMES } from '../data/lists'
 
 type Props = { products: Product[]; params: URLSearchParams }
 
+/** How many cards to show before "Show more". */
+const PAGE = 24
+/** How many products the home page shows under "Recently added". */
+const RECENT = 8
+
+// Remembers how far down the list you were, so "Back" from a product
+// returns to the same place instead of the top of a shorter list.
+const memory = new Map<string, { limit: number; y: number }>()
+
 export function SearchPage({ products, params }: Props) {
   const index = useMemo(() => buildIndex(products), [products])
   const filters = filtersFromParams(params)
   const [q, setQ] = useState(filters.q)
   const sort = params.get('sort') === 'az' ? 'az' : 'default'
+  const showAll = params.get('all') === '1'
+  const paramKey = params.toString()
+  const [limit, setLimit] = useState(() => memory.get(paramKey)?.limit ?? PAGE)
+
+  // New search or filter: start from the top of the list again.
+  const [lastKey, setLastKey] = useState(paramKey)
+  if (lastKey !== paramKey) {
+    setLastKey(paramKey)
+    setLimit(PAGE)
+  }
+
+  // Restore the scroll position when coming back from a product page.
+  useLayoutEffect(() => {
+    const saved = memory.get(paramKey)
+    if (saved) window.scrollTo({ top: saved.y })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  // Saved in a layout effect so the position is read before the page changes
+  // (a shorter page would otherwise clamp the scroll position first).
+  useLayoutEffect(() => {
+    const save = () => memory.set(paramKey, { limit, y: window.scrollY })
+    window.addEventListener('scroll', save, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', save)
+      save()
+    }
+  }, [paramKey, limit])
 
   // Keep the typed words in the address (debounced) so searches can be shared.
   useEffect(() => {
@@ -31,10 +68,10 @@ export function SearchPage({ products, params }: Props) {
   function update(change: Partial<Filters>, nextSort = sort) {
     const p = filtersToParams({ ...filters, ...change })
     if (nextSort === 'az') p.set('sort', 'az')
+    if (showAll) p.set('all', '1')
     replaceRoute('/', p)
   }
 
-  const paramKey = params.toString()
   const results = useMemo(() => {
     const r = runSearch(products, index, filters)
     return sort === 'az' ? [...r].sort((a, b) => a.name.localeCompare(b.name)) : r
@@ -50,6 +87,13 @@ export function SearchPage({ products, params }: Props) {
   const active =
     filters.shop || filters.section || filters.type || filters.brand || filters.seasonal || filters.hideCaution
   const shopsWithProducts = SHOPS.filter((s) => products.some((p) => p.listings.some((l) => l.shop === s)))
+  // Home view: no search words and no filters. Shows recent products and sections
+  // instead of the whole list, which gets unwieldy once there are hundreds.
+  const listMode = Boolean(filters.q.trim()) || Boolean(active) || showAll
+  const recent = useMemo(() => [...products].sort(byNewest).slice(0, RECENT), [products])
+  const sectionTiles = SECTIONS.map((name) => ({ name, count: counts.section.get(name) ?? 0 })).filter((t) => t.count > 0)
+  const shown = results.slice(0, limit)
+  const remaining = results.length - shown.length
 
   return (
     <>
@@ -147,7 +191,7 @@ export function SearchPage({ products, params }: Props) {
             <p className="text-ink-soft" aria-live="polite">
               {results.length === 1 ? '1 product' : `${results.length} products`}
             </p>
-            {active && (
+            {(active || showAll) && (
               <button
                 className="underline hover:text-ink"
                 onClick={() => {
@@ -155,22 +199,71 @@ export function SearchPage({ products, params }: Props) {
                   replaceRoute('/', filtersToParams(EMPTY_FILTERS))
                 }}
               >
-                Clear filters
+                {active ? 'Clear filters' : 'Back to start'}
               </button>
             )}
           </div>
         </div>
 
-        {results.length > 0 ? (
-          <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((p) => (
-              <li key={p.id} className="flex">
-                <div className="flex w-full flex-col [&>a]:flex-1">
-                  <ProductCard product={p} />
-                </div>
-              </li>
-            ))}
-          </ul>
+        {!listMode ? (
+          <>
+            <div className="mt-8 flex flex-wrap items-baseline justify-between gap-3">
+              <h2 className="font-display text-2xl font-semibold tracking-[-0.02em]">Recently added</h2>
+              <button className="underline hover:text-ink" onClick={() => replaceRoute('/', new URLSearchParams({ all: '1' }))}>
+                See all {products.length} products
+              </button>
+            </div>
+            <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {recent.map((p, i) => (
+                <li key={p.id} className={i < 4 ? 'flex' : 'hidden sm:flex'}>
+                  <div className="flex w-full flex-col [&>a]:flex-1">
+                    <ProductCard product={p} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+
+            {sectionTiles.length > 0 && (
+              <>
+                <h2 className="mt-12 font-display text-2xl font-semibold tracking-[-0.02em]">Browse by section</h2>
+                <ul className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                  {sectionTiles.map((t) => (
+                    <li key={t.name}>
+                      <button
+                        onClick={() => update({ section: t.name })}
+                        className="flex w-full items-baseline justify-between gap-3 rounded-[3px] border border-line bg-card px-4 py-3 text-left hover:border-ink"
+                      >
+                        <span className="font-bold">{t.name}</span>
+                        <span className="text-ink-soft">{t.count}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </>
+        ) : results.length > 0 ? (
+          <>
+            <ul className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {shown.map((p) => (
+                <li key={p.id} className="flex">
+                  <div className="flex w-full flex-col [&>a]:flex-1">
+                    <ProductCard product={p} />
+                  </div>
+                </li>
+              ))}
+            </ul>
+            {remaining > 0 && (
+              <div className="mt-8 flex flex-col items-center gap-2">
+                <p className="text-ink-soft">
+                  Showing {shown.length} of {results.length}
+                </p>
+                <button className="btn-quiet px-6" onClick={() => setLimit((n) => n + PAGE)}>
+                  Show {Math.min(PAGE, remaining)} more
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="mt-8 max-w-xl rounded-md border border-dashed border-ink-soft/40 p-6">
             <h2 className="font-display text-2xl font-semibold">Nothing matches yet</h2>
