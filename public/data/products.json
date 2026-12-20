@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:11:05.247Z",
+  "generatedAt": "2026-12-20T15:14:34.288Z",
   "products": [
     {
       "id": "p-0005",
@@ -225,12 +225,54 @@
       "subtype": "Original",
       "packSize": "625 g",
       "seasonal": false,
-      "listings": [],
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Breakfast Cereals"
+        }
+      ],
       "ingredients": "Wholegrain Wheat, Sugar, Invert Sugar Syrup, Barley Malt Extract, Salt, Niacin, Iron, Pantothenic Acid, Riboflavin, Vitamin B6, Thiamin, Folic Acid, Vitamin B12.",
       "addedAt": "2026-12-20",
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-20",
       "photo": "photos/p-0016.webp"
+    },
+    {
+      "id": "p-0017",
+      "brand": "Harvest Morn",
+      "name": "Crisp Rice",
+      "type": "Breakfast Cereal, & Granola",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "Rice, Sugar, Barley Malt Extract, Salt, Iron, Niacin, Pantothenic Acid, Riboflavin, Vitamin B6, Thiamin, Folic Acid, Vitamin D, Vitamin B12.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0017.webp"
+    },
+    {
+      "id": "p-0018",
+      "brand": "Crownfield",
+      "name": "Wholegrain Wheat Bixies",
+      "type": "Breakfast Cereal, & Granola",
+      "packSize": "720 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "95% Wholegrain Wheat, Barley Malt Extract, Sugar, Salt, Niacin, Iron, Thiamin, Riboflavin, Folic Acid.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0018.webp"
     }
   ]
 }
