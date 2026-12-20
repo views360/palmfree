@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T10:40:30.765Z",
+  "generatedAt": "2026-12-20T15:11:05.247Z",
   "products": [
     {
       "id": "p-0005",
@@ -114,6 +114,123 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-20",
       "photo": "photos/p-0010.webp"
+    },
+    {
+      "id": "p-0011",
+      "brand": "Crownfield",
+      "name": "Honey Nut Clusters",
+      "type": "Breakfast Cereal, & Granola",
+      "subtype": "Milk Chocolate",
+      "packSize": "500 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "38% Wholegrain Oat Flakes, 13% Crisped Rice (Rice Flour, Wheat Flour f [Wheat Flour, Calcium Carbonate, Niacin, Iron, Folic Acid, Thiamin], NIGEL. Barley Malt Flour, Rapeseed Oil, Salt), 12% Milk Chocolate Curls (Sugar, Cocoa Mass** Cocoa Butter** Whole Milk Powder, Skimmed Milk Powder, Emulsifier: Soya Lecithins; Natural Flavouring), Sugar, 6% Cornflakes (Maize, Sugar, Barley Malt Extract, Salt), Rapeseed Oil, 6% Chopped Roasted Peanuts, 3% Honey, Glucose Syrup, Sea Salt, Barley Malt Extract. **Rainforest Alliance Certified.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0011.webp"
+    },
+    {
+      "id": "p-0012",
+      "brand": "New York Bakery",
+      "name": "Bagels",
+      "type": "Bread, Rolls, & Wraps",
+      "subtype": "Cinnamon, & Raisin",
+      "packSize": "Pack of 5",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Asda",
+          "section": "Bakery & Bread"
+        }
+      ],
+      "ingredients": "WHEAT Flour (WHEAT Flour, Calcium Carbonate; Folic Acid, Iron, Niacin, Thiamin), Water, Raisins (10%), Yeast, Cinnamon (1.5%); WHEAT Gluten, Rapeseed Ol, Salt, Preservative (Calcium Propionate), Malted BARLEY Flour, Maize, Natural Flavouring, Flour Treatment Agent (Ascorbic Acid).",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0012.webp"
+    },
+    {
+      "id": "p-0013",
+      "brand": "Golden Bridge",
+      "name": "Choco Rice",
+      "type": "Breakfast Cereal, & Granola",
+      "packSize": "500 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "caution": [
+        "Contains emulsifier E471/E472"
+      ],
+      "ingredients": "Rice, Sugar, Glucose Syrup, COCOA POWDER** (3.5%), Barley Malt Extract, FAT REDUCED COCOA POWDER** (1.5%), Anticaking Agent: Magnesium Carbonates; Salt, Flavouring, Emulsifier: Mono- and Diglycerides of Fatty Acids; Thiamin, Niacin, Iron, Pantothenic Acid, Riboflavin, Vitamin B6, Folic Acid, Vitamin D, Vitamin B12. **Rainforest Alliance Certified.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0013.webp"
+    },
+    {
+      "id": "p-0014",
+      "brand": "Golden Bridge",
+      "name": "Wheat Shreds",
+      "type": "Breakfast Cereal, & Granola",
+      "subtype": "Honey & Nut",
+      "packSize": "500 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "WHOLEGRAIN WHEAT (86%), Sugar, ROASTED CHOPPED PEANUTS (10%), HONEY (2%), Humectant: Sorbitols; Thickener: Agar; Caramel Syrup (Glucose Syrup, Sugar), Flavouring.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0014.webp"
+    },
+    {
+      "id": "p-0015",
+      "brand": "Golden Bridge",
+      "name": "Fruit Wheats",
+      "type": "Breakfast Cereal, & Granola",
+      "subtype": "Blueberry",
+      "packSize": "500 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "WHOLEGRAIN WHEAT (72%), BLUEBERRY FILLING (28%) (Glucose Syrup, Humectant: Glycerol; Fructose, Sugar, Concentrated Blueberry Juice, Stabiliser: Pectins; Blueberry Pulp Concentrate, Acid: Citric Acid; Acidity Regulators: Sodium Citrates, Calcium Citrates; Lemon Fibre, Black Carrot B Concentrate, Flavouring), Antioxidant: Tocopherol-Rich Extract.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0015.webp"
+    },
+    {
+      "id": "p-0016",
+      "brand": "Harvest Morn",
+      "name": "Wheaties",
+      "type": "Breakfast Cereal, & Granola",
+      "subtype": "Original",
+      "packSize": "625 g",
+      "seasonal": false,
+      "listings": [],
+      "ingredients": "Wholegrain Wheat, Sugar, Invert Sugar Syrup, Barley Malt Extract, Salt, Niacin, Iron, Pantothenic Acid, Riboflavin, Vitamin B6, Thiamin, Folic Acid, Vitamin B12.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0016.webp"
     }
   ]
 }
