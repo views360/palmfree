@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T09:50:58.201Z",
+  "generatedAt": "2026-12-20T10:05:17.558Z",
   "products": [
     {
       "id": "p-0005",
@@ -95,6 +95,25 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-20",
       "photo": "photos/p-0009.webp"
+    },
+    {
+      "id": "p-0010",
+      "brand": "Malt O Meal",
+      "name": "Marshmallow Mateys",
+      "type": "Breakfast Cereal & Granola",
+      "packSize": "320 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "B&M",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "Whole grain oat flour, sugar, corn* syrup, wheat starch, salt, acidity regulator: calcium carbonate (E170), acidity regulator: trisodium phosphate (E339iii); iron, nicotinamide (Vitamin B3), zinc oxide, thiamin mononitrate (Vitamin B1), calcium pantothenate (Vitamin B5), pyridoxine hydrochloride (Vitamin B6), folic acid. Marshmallows 19%: sugar, modified corn* starch, corn* syrup, dextrose, gelatin (pork), stabilizer: sodium hexametaphophate (E452), artificial flavouring, colours: 8 allura red (E129)**, brilliant blue (E133). |.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0010.webp"
     }
   ]
 }
