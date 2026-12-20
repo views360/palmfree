@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:16:11.903Z",
+  "generatedAt": "2026-12-20T16:09:24.484Z",
   "products": [
     {
       "id": "p-0005",
@@ -253,6 +253,26 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-20",
       "photo": "photos/p-0018.webp"
+    },
+    {
+      "id": "p-0019",
+      "brand": "Lupilu",
+      "name": "Kids Moist Toilet Tissues",
+      "type": "Other",
+      "subtype": "Sensitive",
+      "packSize": "60 wipes",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Toiletries, Skincare, & Cosmetics"
+        }
+      ],
+      "ingredients": "Aqua, Propylene Glycol, Glycerin, PEG-7 Glyceryl Cocoate, Cetrimonium Chloride, Polysorbate 20, Cocamidopropy! Betaine, EDTA, Benzalkonium Chloride, Pentylene Glycol, Quillaja Saponaria Wood Extract, | Phenoxyethanol, Maltodextrin, Beta-Glucan, Ethylhexylglycerin, Avocado Oil PEG-11 Esters, PEG-10 Offve Glycerides, Calendula Officianalis Flower Extract, Chamomilia wa, FSC | Tilia Cordata Flower Extract, Panthenol, LN:. Mix Tocopheryl Acetate, Biotin, Citric Acid.",
+      "addedAt": "2026-12-20",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-20",
+      "photo": "photos/p-0019.webp"
     }
   ]
 }
