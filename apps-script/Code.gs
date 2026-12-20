@@ -80,7 +80,7 @@ const SHOPS = [
   'The Food Warehouse', 'Waitrose', 'Other',
 ]
 const SECTIONS = [
-  'Bakery & Bread', 'Biscuits, Cakes & Cereal Bars', 'Chilled & Dairy', 'Condiments, Sauces & Dressings',
+  'Bakery & Bread', 'Biscuits, Cakes & Cereal Bars', 'Breakfast Cereals', 'Chilled & Dairy', 'Condiments, Sauces & Dressings',
   'Confectionery & Sweets', 'Cooking Oils, Baking & Flour', 'Crisps, Nuts & Savoury Snacks',
   'Drinks, Tea, Coffee & Alcohol', 'Free From', 'Fresh Meat, Fish, Fruit & Veg', 'Frozen Food',
   'Household & Cleaning', 'Pantry, Tins, Pasta, Rice & Spreads', 'Pet Food & Care',
