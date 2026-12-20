@@ -1,17 +1,17 @@
 {
-  "generatedAt": "2026-12-20T10:05:17.558Z",
+  "generatedAt": "2026-12-20T10:36:32.633Z",
   "products": [
     {
       "id": "p-0005",
       "brand": "Tower Gate",
       "name": "Caramelised Biscuits",
-      "type": "Biscuits & Cookies",
+      "type": "Biscuits, & Cookies",
       "packSize": "250 g",
       "seasonal": false,
       "listings": [
         {
           "shop": "Lidl",
-          "section": "Biscuits, Cakes & Cereal Bars"
+          "section": "Biscuits, Cakes, & Cereal Bars"
         }
       ],
       "addedAt": "2026-12-19",
@@ -30,7 +30,7 @@
       "listings": [
         {
           "shop": "Aldi",
-          "section": "Confectionery & Sweets"
+          "section": "Confectionery, & Sweets"
         }
       ],
       "addedAt": "2026-12-19",
@@ -42,13 +42,13 @@
       "id": "p-0007",
       "brand": "Asda",
       "name": "Multigrain Crackers",
-      "type": "Savoury Crackers & Rice Cakes",
+      "type": "Savoury Crackers, & Rice Cakes",
       "packSize": "185g",
       "seasonal": false,
       "listings": [
         {
           "shop": "Asda",
-          "section": "Crisps, Nuts & Savoury Snacks"
+          "section": "Crisps, Nuts, & Savoury Snacks"
         }
       ],
       "addedAt": "2026-12-19",
@@ -60,14 +60,14 @@
       "id": "p-0008",
       "brand": "New York",
       "name": "Bagels",
-      "type": "Bread, Rolls & Wraps",
-      "subtype": "Cinnamon & Raisin",
+      "type": "Bread, Rolls, & Wraps",
+      "subtype": "Cinnamon, & Raisin",
       "packSize": "Pack of 5",
       "seasonal": false,
       "listings": [
         {
           "shop": "Asda",
-          "section": "Bakery & Bread"
+          "section": "Bakery, & Bread"
         }
       ],
       "ingredients": "WHEAT Flour (WHEAT Flour, Calcium Carbonate, Niacin, Thiamin), Water, Raisins 10%): Yeast, Cinnamon, Rapeseed Oil, Salt, Preservative (Calcium Propionate), Malted BARLEY, Flour, Maize, Natural Flavouring, Flour Treatment Agent (ascorbic Acid).",
@@ -87,7 +87,7 @@
       "listings": [
         {
           "shop": "Lidl",
-          "section": "Cooking Oils, Baking & Flour"
+          "section": "Cooking Oils, Baking, & Flour"
         }
       ],
       "ingredients": "Sugar, Whole Milk Powder, Cocoa Butter, Emulsifier: Lecithins; Vanilla Extract. White Chocolate contains: Milk Solids 25% Minimum.",
@@ -100,7 +100,7 @@
       "id": "p-0010",
       "brand": "Malt O Meal",
       "name": "Marshmallow Mateys",
-      "type": "Breakfast Cereal & Granola",
+      "type": "Breakfast Cereal, & Granola",
       "packSize": "320 g",
       "seasonal": false,
       "listings": [
