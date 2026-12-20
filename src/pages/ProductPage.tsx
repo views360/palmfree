@@ -5,7 +5,8 @@ import { Ingredients } from '../components/Ingredients'
 import { daysSince, formatDate, photoUrl, variantLine } from '../lib/data'
 import { href } from '../lib/router'
 import { send, submissionsEnabled } from '../lib/api'
-import { RECHECK_AFTER_DAYS } from '../config'
+import { RECHECK_AFTER_DAYS, WIDELY_AVAILABLE_SHOPS } from '../config'
+import { SECTIONS, SHOPS } from '../data/lists'
 import { Turnstile } from '../components/Turnstile'
 import { useAdminKey } from '../lib/admin'
 import { contactHref } from '../lib/contact'
@@ -56,13 +57,21 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
             {stale && <Badge tone="recheck">Please re-check: last confirmed over a year ago</Badge>}
           </div>
 
-          <h2 className="mt-8 font-display text-2xl font-semibold">Where to find it</h2>
+          <h2 className="mt-8 font-display text-2xl font-semibold">Seen at</h2>
+          {new Set(p.listings.map((l) => l.shop)).size >= WIDELY_AVAILABLE_SHOPS ? (
+            <p className="mt-1">
+              <span className="rounded-[3px] bg-ticket px-2 py-0.5 font-bold">Widely available</span>{' '}
+              <span className="text-ink-soft">Shoppers have seen it in {new Set(p.listings.map((l) => l.shop)).size} shops so far.</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-ink-soft">Where shoppers have spotted it. It may be sold in other shops too.</p>
+          )}
           <table className="mt-3 w-full max-w-2xl border-collapse text-left">
             <thead>
               <tr className="border-b border-ink/70 text-sm text-ink-soft">
                 <th className="py-2 pr-4 font-normal">Shop</th>
                 <th className="py-2 pr-4 font-normal">Section</th>
-                <th className="py-2 font-normal">Aisle sign</th>
+                {p.listings.some((l) => l.aisleSign) && <th className="py-2 font-normal">Aisle sign</th>}
               </tr>
             </thead>
             <tbody>
@@ -74,11 +83,13 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
                       {l.section}
                     </a>
                   </td>
-                  <td className="py-2.5 text-ink-soft">{l.aisleSign ?? 'Not recorded'}</td>
+                  {p.listings.some((x) => x.aisleSign) && <td className="py-2.5 text-ink-soft">{l.aisleSign ?? 'Not recorded'}</td>}
                 </tr>
               ))}
             </tbody>
           </table>
+
+          <SeenElsewhere product={p} />
 
           <h2 className="mt-8 font-display text-2xl font-semibold">Ingredients</h2>
           <div className="mt-2 max-w-2xl">
@@ -151,6 +162,86 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
         </div>
       )}
     </article>
+  )
+}
+
+/** "Seen it in another shop?": adds a shop to a product after you approve it. */
+function SeenElsewhere({ product }: { product: Product }) {
+  const listed = new Set(product.listings.map((l) => l.shop))
+  const options = SHOPS.filter((s) => s !== 'Other' && !listed.has(s))
+  const [open, setOpen] = useState(false)
+  const [shop, setShop] = useState('')
+  const [section, setSection] = useState(product.listings[0]?.section ?? '')
+  const [aisleSign, setAisleSign] = useState('')
+  const [token, setToken] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | { error: string }>('idle')
+
+  if (!submissionsEnabled || options.length === 0) return null
+  if (state === 'sent') {
+    return (
+      <p className="mt-4 max-w-2xl rounded-md bg-leaf-soft p-4">
+        Thanks. {shop} will be added to this product once it’s been checked.
+      </p>
+    )
+  }
+  if (!open) {
+    return (
+      <button className="btn-quiet mt-4" onClick={() => setOpen(true)}>
+        Seen it in another shop?
+      </button>
+    )
+  }
+  return (
+    <form
+      className="mt-4 max-w-2xl space-y-4 rounded-md border border-line bg-card p-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        if (!shop) return setState({ error: 'Choose the shop where you saw it.' })
+        setState('sending')
+        const r = await send({ kind: 'sighting', productId: product.id, shop, section, aisleSign: aisleSign.trim(), turnstileToken: token })
+        setState(r.ok ? 'sent' : { error: r.error })
+      }}
+    >
+      <div>
+        <h3 className="font-display text-xl font-semibold">Seen it in another shop?</h3>
+        <p className="text-ink-soft">
+          {product.brand} {product.name}. No photo needed: this product has already been checked.
+        </p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="label">Shop</span>
+          <select className="field" value={shop} onChange={(e) => setShop(e.target.value)}>
+            <option value="">Choose a shop</option>
+            {options.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">Section</span>
+          <select className="field" value={section} onChange={(e) => setSection(e.target.value)}>
+            {SECTIONS.map((s) => (
+              <option key={s}>{s}</option>
+            ))}
+          </select>
+        </label>
+      </div>
+      <label className="block">
+        <span className="label">Aisle sign (optional)</span>
+        <input className="field" value={aisleSign} onChange={(e) => setAisleSign(e.target.value)} placeholder="e.g. Aisle 12, Chocolate" />
+      </label>
+      <Turnstile onToken={setToken} />
+      {typeof state === 'object' && <p className="text-palm">{state.error}</p>}
+      <div className="flex gap-2">
+        <button className="btn-primary" disabled={state === 'sending'}>
+          {state === 'sending' ? 'Sending…' : 'Add this shop'}
+        </button>
+        <button type="button" className="btn-quiet" onClick={() => setOpen(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
   )
 }
 

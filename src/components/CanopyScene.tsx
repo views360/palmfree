@@ -1,6 +1,6 @@
 // Decorative hero illustration: a rainforest canopy, the habitat that palm
 // plantations replace. Emergent trees rise above layers of canopy in front
-// of a shelf-label-yellow sun; crowns, vines and foreground leaves move
+// of an orangutan-orange sun; crowns, vines and foreground leaves move
 // gently (see .canopy-* in index.css). Motion stops for people who ask for
 // reduced motion.
 
@@ -84,13 +84,13 @@ function bigLeaf(length: number, width: number): { blade: string; rib: string } 
 }
 
 const C = {
-  mist: '#dbe9df',
-  far: '#b9d6c4',
-  mid: '#7fb595',
-  near: '#2f8a5e',
-  deep: '#1d6a46',
-  dark: '#144d33',
-  trunk: '#4a5a51',
+  mist: '#dce8e1',
+  far: '#bdd3c8',
+  mid: '#84ad9b',
+  near: '#2f6f58',
+  deep: '#17453a',
+  dark: '#0f322a',
+  trunk: '#4b5d57',
 }
 
 export function CanopyScene({ className = '' }: { className?: string }) {

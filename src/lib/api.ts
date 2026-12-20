@@ -32,6 +32,15 @@ export type ReportPayload = {
   turnstileToken: string
 }
 
+export type SightingPayload = {
+  kind: 'sighting'
+  productId: string
+  shop: string
+  section: string
+  aisleSign: string
+  turnstileToken: string
+}
+
 export type ContactPayload = {
   kind: 'contact'
   topic: string
@@ -62,7 +71,9 @@ export const submissionsEnabled = Boolean(SUBMIT_URL)
  * Send to the Apps Script web app. The body is sent as text/plain so the
  * browser makes a "simple" request, which Apps Script can answer.
  */
-export async function send(payload: SubmissionPayload | ReportPayload | ContactPayload | AdminPayload): Promise<Reply> {
+export async function send(
+  payload: SubmissionPayload | ReportPayload | SightingPayload | ContactPayload | AdminPayload,
+): Promise<Reply> {
   if (!SUBMIT_URL) return { ok: false, error: 'Submissions are not switched on yet.' }
   let res: Response
   try {

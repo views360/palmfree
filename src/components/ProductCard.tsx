@@ -1,7 +1,7 @@
 import type { Product } from '../types'
 import { daysSince, photoUrl, variantLine } from '../lib/data'
 import { href } from '../lib/router'
-import { RECHECK_AFTER_DAYS } from '../config'
+import { RECHECK_AFTER_DAYS, WIDELY_AVAILABLE_SHOPS } from '../config'
 
 export function Tick({ className = '' }: { className?: string }) {
   return (
@@ -20,7 +20,7 @@ export function Badge({ tone, children }: { tone: 'season' | 'caution' | 'rechec
   return <span className={`inline-block rounded px-2 py-0.5 text-sm font-bold ${tones[tone]}`}>{children}</span>
 }
 
-/** A product shown as a shelf-edge label: yellow ticket band, then the details. */
+/** A product shown as a shelf-edge label: orange ticket band, then the details. */
 export function ProductCard({ product: p }: { product: Product }) {
   const shops = [...new Set(p.listings.map((l) => l.shop))]
   const shown = shops.slice(0, 3)
@@ -38,10 +38,16 @@ export function ProductCard({ product: p }: { product: Product }) {
         <span className="inline-flex items-center gap-1">
           <Tick /> No palm oil
         </span>
-        <span className="truncate text-right">
-          {shown.join(', ')}
-          {more > 0 ? ` +${more}` : ''}
-        </span>
+        {shops.length >= WIDELY_AVAILABLE_SHOPS ? (
+          <span className="truncate text-right" title={`Seen at ${shops.join(', ')}`}>
+            Widely available
+          </span>
+        ) : (
+          <span className="truncate text-right">
+            {shown.join(', ')}
+            {more > 0 ? ` +${more}` : ''}
+          </span>
+        )}
       </div>
       <div className="flex flex-1 gap-3 p-3">
         <div className="min-w-0 flex-1">

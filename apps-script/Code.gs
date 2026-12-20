@@ -15,6 +15,8 @@
  *                  their email address
  *   dailyJobs      emails you a digest of waiting submissions and deletes
  *                  photos of rejected submissions after 30 days
+ *   saveSighting   "Seen it in another shop?": emails you Add / Dismiss
+ *                  buttons; Add puts the shop on the product
  *   saveMessage    receives messages from the site's contact form and
  *                  emails them to you (reply goes straight to the sender)
  *   notifyAdmin    emails you each new submission with its photo and
@@ -37,6 +39,7 @@ const TABS = {
   listings: 'Listings',
   reports: 'Reports',
   messages: 'Messages',
+  sightings: 'Sightings',
   shops: 'Shops',
   sections: 'Sections',
   types: 'Types',
@@ -57,6 +60,7 @@ const HEADERS = {
   Listings: ['Product ID', 'Shop', 'Section', 'Aisle sign'],
   Reports: ['Report ID', 'Created at', 'Product ID', 'Reason', 'Details', 'Resolved'],
   Messages: ['Message ID', 'Received at', 'Topic', 'Message', 'Reply email', 'Page', 'Device', 'Handled'],
+  Sightings: ['Sighting ID', 'Received at', 'Product ID', 'Shop', 'Section', 'Aisle sign', 'Status'],
 }
 
 const STATUSES = ['Pending', 'Approved', 'Hold', 'Rejected']
@@ -197,6 +201,7 @@ function doPost(e) {
     if (body.kind === 'submission') return reply(saveSubmission(body))
     if (body.kind === 'report') return reply(saveReport(body))
     if (body.kind === 'contact') return reply(saveMessage(body))
+    if (body.kind === 'sighting') return reply(saveSighting(body))
     return reply({ ok: false, error: 'Unknown request.' })
   } catch (err) {
     console.error(err)
@@ -210,6 +215,7 @@ function doGet(e) {
   if (action === 'photo') return reply(publishedPhoto(e.parameter.id))
   if (action === 'review') return reviewPage(e.parameter)
   if (action === 'report') return reportPage(e.parameter)
+  if (action === 'sighting') return sightingPage(e.parameter)
   return reply({ ok: true, service: 'palmfree' })
 }
 
@@ -635,12 +641,12 @@ function notifyAdmin(row, token, photoBlob) {
   const button = (decision, colour) =>
     `<a href="${link(decision)}" style="display:inline-block;padding:12px 20px;margin:0 8px 8px 0;border-radius:6px;background:${colour};color:#fff;font-weight:bold;text-decoration:none">${decision === 'Approved' ? 'Approve' : decision === 'Rejected' ? 'Reject' : 'Hold'}</a>`
   const detail = (label, value) =>
-    value ? `<tr><td style="padding:3px 12px 3px 0;color:#4a5a51">${esc(label)}</td><td style="padding:3px 0">${esc(value)}</td></tr>` : ''
+    value ? `<tr><td style="padding:3px 12px 3px 0;color:#4b5d57">${esc(label)}</td><td style="padding:3px 0">${esc(value)}</td></tr>` : ''
   const warn = row['Warning words']
     ? `<p style="padding:10px;background:#fdf0d5;color:#9a5a00;border-radius:6px"><b>Check carefully:</b> ${esc(row['Warning words'])}</p>`
     : ''
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#15241c;max-width:560px">
-    <p style="margin:0 0 4px;color:#4a5a51">${esc(row['Brand'])}</p>
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#14302a;max-width:560px">
+    <p style="margin:0 0 4px;color:#4b5d57">${esc(row['Brand'])}</p>
     <h2 style="margin:0 0 12px">${esc(row['Product name'])}</h2>
     <table style="border-collapse:collapse;margin-bottom:12px">
       ${detail('Shop', row['Shop'])}${detail('Section', row['Section'])}${detail('Type', row['Product type'])}
@@ -648,9 +654,9 @@ function notifyAdmin(row, token, photoBlob) {
       ${detail('Ingredients typed', row['Ingredients text'])}${detail('Notes', row['Notes'])}${detail('Submitted by', row['Submitter name'])}
     </table>
     ${warn}
-    <p><img src="cid:label" alt="Ingredients photo" style="max-width:100%;border:1px solid #d3dad2;border-radius:4px"></p>
-    <p>${button('Approved', '#1d6a46')}${button('Hold', '#4a5a51')}${button('Rejected', '#b3261e')}</p>
-    <p style="color:#4a5a51;font-size:13px">Each button opens a page where you confirm. You can also review in the <a href="${SpreadsheetApp.getActive().getUrl()}">Sheet</a>.</p>
+    <p><img src="cid:label" alt="Ingredients photo" style="max-width:100%;border:1px solid #d6d9d2;border-radius:4px"></p>
+    <p>${button('Approved', '#17453a')}${button('Hold', '#4b5d57')}${button('Rejected', '#b3261e')}</p>
+    <p style="color:#4b5d57;font-size:13px">Each button opens a page where you confirm. You can also review in the <a href="${SpreadsheetApp.getActive().getUrl()}">Sheet</a>.</p>
   </div>`
   MailApp.sendEmail({
     to: Session.getEffectiveUser().getEmail(),
@@ -689,11 +695,11 @@ function reviewPage(p) {
       </script>`
   }
   const html = `<!doctype html><html><head><style>
-    body{font-family:Arial,sans-serif;color:#15241c;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
-    h1{margin:0 0 8px;font-size:26px}.muted{color:#4a5a51;margin:0}
-    input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin:6px 0 16px;border:1px solid #d3dad2;border-radius:6px}
-    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#1d6a46}
-    button.Rejected{background:#b3261e}button.Hold{background:#4a5a51}#msg{font-weight:bold;margin-top:16px}
+    body{font-family:Arial,sans-serif;color:#14302a;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#4b5d57;margin:0}
+    input{width:100%;box-sizing:border-box;padding:10px;font-size:16px;margin:6px 0 16px;border:1px solid #d6d9d2;border-radius:6px}
+    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#17453a}
+    button.Rejected{background:#b3261e}button.Hold{background:#4b5d57}#msg{font-weight:bold;margin-top:16px}
   </style></head><body>${body}</body></html>`
   return HtmlService.createHtmlOutput(html).setTitle('palmfree review').addMetaTag('viewport', 'width=device-width, initial-scale=1')
 }
@@ -841,14 +847,14 @@ function notifyReport(reportId, token, product, reason, shop, details) {
     `${base}?action=report&id=${encodeURIComponent(reportId)}&token=${encodeURIComponent(token)}&decision=${decision}`
   const button = (decision, label, colour) =>
     `<a href="${link(decision)}" style="display:inline-block;padding:12px 20px;margin:0 8px 8px 0;border-radius:6px;background:${colour};color:#fff;font-weight:bold;text-decoration:none">${esc(label)}</a>`
-  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#15241c;max-width:560px">
-    <p style="margin:0 0 4px;color:#4a5a51">Problem report</p>
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#14302a;max-width:560px">
+    <p style="margin:0 0 4px;color:#4b5d57">Problem report</p>
     <h2 style="margin:0 0 12px">${esc(name)}</h2>
     <p><b>${esc(reason)}</b></p>
     ${details ? `<p>${esc(details)}</p>` : ''}
     ${site ? `<p><a href="${site}/#/product/${encodeURIComponent(product['Product ID'])}">See it on the site</a></p>` : ''}
-    <p>${button('withdraw', 'Withdraw product', '#b3261e')}${shop ? button('removeListing', `Remove from ${shop}`, '#9a5a00') : ''}${button('dismiss', 'Dismiss report', '#4a5a51')}</p>
-    <p style="color:#4a5a51;font-size:13px">Each button opens a page where you confirm.</p>
+    <p>${button('withdraw', 'Withdraw product', '#b3261e')}${shop ? button('removeListing', `Remove from ${shop}`, '#9a5a00') : ''}${button('dismiss', 'Dismiss report', '#4b5d57')}</p>
+    <p style="color:#4b5d57;font-size:13px">Each button opens a page where you confirm.</p>
   </div>`
   MailApp.sendEmail({
     to: Session.getEffectiveUser().getEmail(),
@@ -895,9 +901,9 @@ function reportPage(p) {
       </script>`
   }
   const html = `<!doctype html><html><head><style>
-    body{font-family:Arial,sans-serif;color:#15241c;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
-    h1{margin:0 0 8px;font-size:26px}.muted{color:#4a5a51;margin:0}
-    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#4a5a51}
+    body{font-family:Arial,sans-serif;color:#14302a;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#4b5d57;margin:0}
+    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#4b5d57}
     button.withdraw{background:#b3261e}button.removeListing{background:#9a5a00}#msg{font-weight:bold;margin-top:16px}
   </style></head><body>${body}</body></html>`
   return HtmlService.createHtmlOutput(html).setTitle('palmfree report').addMetaTag('viewport', 'width=device-width, initial-scale=1')
@@ -937,4 +943,141 @@ function applyReportDecision(id, token, decision) {
 function testPublish() {
   const ok = triggerPublish()
   Logger.log(ok ? 'Worked: check the Actions tab on GitHub for a new run.' : 'Did not work: see the warnings above for the reason.')
+}
+
+// ------------------------------------------ "Seen it in another shop?"
+
+function saveSighting(b) {
+  if (!underRateLimit()) return { ok: false, error: 'Lots of updates are arriving right now. Try again in an hour.' }
+  const productId = clean(b.productId, 40)
+  const product = readTab(TABS.products).find((r) => String(r['Product ID']) === productId && r['Status'] === 'Published')
+  if (!product) return { ok: false, error: 'That product is no longer listed.' }
+  if (SHOPS.indexOf(b.shop) < 0 || b.shop === 'Other') return { ok: false, error: 'Choose a shop from the list.' }
+  const section = SECTIONS.indexOf(b.section) >= 0 ? b.section : ''
+  const already = readTab(TABS.listings).some((l) => String(l['Product ID']) === productId && l['Shop'] === b.shop)
+  if (already) return { ok: true } // nothing to do
+  const id = 'v-' + Date.now()
+  const aisle = safe(clean(b.aisleSign, 120))
+  const lock = LockService.getScriptLock()
+  lock.waitLock(20000)
+  try {
+    ensureTab(TABS.sightings)
+    appendRow(TABS.sightings, {
+      'Sighting ID': id,
+      'Received at': new Date(),
+      'Product ID': productId,
+      Shop: b.shop,
+      Section: section,
+      'Aisle sign': aisle,
+      Status: 'Pending',
+    })
+  } finally {
+    lock.releaseLock()
+  }
+  const token = Utilities.getUuid()
+  PropertiesService.getScriptProperties().setProperty('sighting_' + id, token)
+  try {
+    notifySighting(id, token, product, b.shop, section, aisle)
+  } catch (err) {
+    console.warn('Sighting email failed', err)
+  }
+  return { ok: true }
+}
+
+function notifySighting(id, token, product, shop, section, aisle) {
+  const name = `${product['Brand']} ${product['Product name']}`
+  const base = ScriptApp.getService().getUrl()
+  const link = (decision) =>
+    `${base}?action=sighting&id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}&decision=${decision}`
+  const button = (decision, label, colour) =>
+    `<a href="${link(decision)}" style="display:inline-block;padding:12px 20px;margin:0 8px 8px 0;border-radius:6px;background:${colour};color:#fff;font-weight:bold;text-decoration:none">${esc(label)}</a>`
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#14302a;max-width:560px">
+    <p style="margin:0 0 4px;color:#4b5d57">Seen in another shop</p>
+    <h2 style="margin:0 0 12px">${esc(name)}</h2>
+    <p>Spotted at <b>${esc(shop)}</b>${section ? `, ${esc(section)}` : ''}${aisle ? ` (${esc(aisle)})` : ''}.</p>
+    <p>${button('add', `Add ${shop}`, '#17453a')}${button('dismiss', 'Dismiss', '#4b5d57')}</p>
+    <p style="color:#4b5d57;font-size:13px">Each button opens a page where you confirm.</p>
+  </div>`
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: `palmfree: ${name} seen at ${shop}`,
+    body: `${name} was spotted at ${shop}${section ? ', ' + section : ''}.`,
+    htmlBody: html,
+  })
+}
+
+function findSighting(id, token) {
+  const expected = PropertiesService.getScriptProperties().getProperty('sighting_' + id)
+  if (!id || !token || !expected || expected !== token)
+    return { ok: false, error: 'This link has expired or was already used. Check the Sightings tab in the Sheet instead.' }
+  const v = readTab(TABS.sightings).find((x) => String(x['Sighting ID']) === String(id))
+  if (!v) return { ok: false, error: 'That sighting is no longer in the Sheet.' }
+  return { ok: true, sighting: v }
+}
+
+function sightingPage(p) {
+  const found = findSighting(p.id, p.token)
+  const decision = p.decision === 'add' ? 'add' : 'dismiss'
+  let body
+  if (!found.ok) {
+    body = `<h1>Can’t act on this</h1><p>${esc(found.error)}</p>`
+  } else {
+    const v = found.sighting
+    const product = readTab(TABS.products).find((x) => String(x['Product ID']) === String(v['Product ID']))
+    const name = product ? `${product['Brand']} ${product['Product name']}` : v['Product ID']
+    const verb = decision === 'add' ? `Add ${v['Shop']}` : 'Dismiss'
+    body = `<p class="muted">Seen in another shop</p><h1>${esc(name)}</h1>
+      <p>Spotted at <b>${esc(v['Shop'])}</b>${v['Section'] ? ', ' + esc(v['Section']) : ''}${v['Aisle sign'] ? ' (' + esc(v['Aisle sign']) + ')' : ''}.</p>
+      <button id="go" class="${decision}">${esc(verb)}</button>
+      <p id="msg" role="status"></p>
+      <script>
+        document.getElementById('go').onclick = function () {
+          var btn = this; btn.disabled = true; btn.textContent = 'Saving…'
+          google.script.run
+            .withSuccessHandler(function (m) { btn.remove(); document.getElementById('msg').textContent = m })
+            .withFailureHandler(function (e) { btn.disabled = false; btn.textContent = ${JSON.stringify(verb)}; document.getElementById('msg').textContent = e.message })
+            .applySightingDecision(${JSON.stringify(String(p.id))}, ${JSON.stringify(String(p.token))}, ${JSON.stringify(decision)})
+        }
+      </script>`
+  }
+  const html = `<!doctype html><html><head><style>
+    body{font-family:Arial,sans-serif;color:#14302a;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#4b5d57;margin:0}
+    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#4b5d57}
+    button.add{background:#17453a}#msg{font-weight:bold;margin-top:16px}
+  </style></head><body>${body}</body></html>`
+  return HtmlService.createHtmlOutput(html).setTitle('palmfree sighting').addMetaTag('viewport', 'width=device-width, initial-scale=1')
+}
+
+/** Called by the sighting confirm page. */
+function applySightingDecision(id, token, decision) {
+  const found = findSighting(id, token)
+  if (!found.ok) throw new Error(found.error)
+  const v = found.sighting
+  const sh = SpreadsheetApp.getActive().getSheetByName(TABS.sightings)
+  const statusCol = HEADERS.Sightings.indexOf('Status') + 1
+  let message
+  if (decision === 'add') {
+    const lock = LockService.getScriptLock()
+    lock.waitLock(20000)
+    try {
+      const listed = readTab(TABS.listings).some((l) => String(l['Product ID']) === String(v['Product ID']) && l['Shop'] === v['Shop'])
+      if (!listed) appendRow(TABS.listings, { 'Product ID': v['Product ID'], Shop: v['Shop'], Section: v['Section'], 'Aisle sign': v['Aisle sign'] })
+      const p = readTab(TABS.products).find((x) => String(x['Product ID']) === String(v['Product ID']))
+      if (p)
+        SpreadsheetApp.getActive()
+          .getSheetByName(TABS.products)
+          .getRange(p._row, HEADERS.Products.indexOf('Last verified') + 1)
+          .setValue(new Date())
+    } finally {
+      lock.releaseLock()
+    }
+    sh.getRange(v._row, statusCol).setValue('Added')
+    message = `Added ${v['Shop']}. The site updates ${publishedWhen(triggerPublish())}.`
+  } else {
+    sh.getRange(v._row, statusCol).setValue('Dismissed')
+    message = 'Dismissed. Nothing on the site has changed.'
+  }
+  PropertiesService.getScriptProperties().deleteProperty('sighting_' + id)
+  return message
 }

@@ -13,3 +13,6 @@ export const DATA_BASE = `${import.meta.env.BASE_URL}data/`
 
 /** Entries not re-checked for this many days show a "please re-check" note. */
 export const RECHECK_AFTER_DAYS = 365
+
+/** A product seen in this many shops or more is marked "Widely available". */
+export const WIDELY_AVAILABLE_SHOPS = 4

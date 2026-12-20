@@ -6,9 +6,9 @@
 /*
   palmfree tokens
   paper   #F4F6F1  cool, slightly green-grey page
-  ink     #15241C  text, dark green-black
-  leaf    #1D6A46  actions, links
-  ticket  #F4D84A  shelf-edge label yellow: the one loud thing
+  ink     #14302A  text, deep forest black
+  leaf    #17453A  forest green: actions, links
+  ticket  #E8893A  orangutan orange shelf-edge label: the one loud thing
   caution #9A5A00  amber for "often palm-derived" notes
   palm    #B3261E  red for palm words in ingredients
 */
@@ -18,14 +18,14 @@
 
   --color-paper: #f4f6f1;
   --color-card: #ffffff;
-  --color-ink: #15241c;
-  --color-ink-soft: #4a5a51;
-  --color-line: #d3dad2;
-  --color-leaf: #1d6a46;
-  --color-leaf-dark: #144d33;
-  --color-leaf-soft: #e1eee6;
-  --color-ticket: #f4d84a;
-  --color-ticket-soft: #fbf0b8;
+  --color-ink: #14302a;
+  --color-ink-soft: #4b5d57;
+  --color-line: #d6d9d2;
+  --color-leaf: #17453a;
+  --color-leaf-dark: #0f322a;
+  --color-leaf-soft: #e0ece6;
+  --color-ticket: #e8893a;
+  --color-ticket-soft: #fbe3cc;
   --color-caution: #9a5a00;
   --color-caution-soft: #fdf0d5;
   --color-palm: #b3261e;
@@ -114,7 +114,7 @@
 
 select.field {
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2315241c' stroke-width='1.6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2314302a' stroke-width='1.6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 0.85rem center;
   padding-right: 2.25rem;
