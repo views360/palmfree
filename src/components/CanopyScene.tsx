@@ -165,12 +165,13 @@ export function CanopyScene({ className = '' }: { className?: string }) {
         <rect x="-40" y="392" width="700" height="50" fill={C.near} />
       </g>
 
-      <g className="canopy-leaf" style={{ transformOrigin: '560px 440px', animationDuration: '4.6s' }}>
-        <g transform="translate(560 440) rotate(-28)">
+      {/* Two large leaves fanning up between the trees, in front of the canopy. */}
+      <g className="canopy-leaf" style={{ transformOrigin: '318px 440px', animationDuration: '4.6s' }}>
+        <g transform="translate(318 440) rotate(-24)">
           <path d={leafA.blade} fill={C.deep} />
           <path d={leafA.rib} stroke={C.mid} strokeWidth="2" />
         </g>
-        <g transform="translate(575 440) rotate(8)">
+        <g transform="translate(326 440) rotate(20)">
           <path d={leafB.blade} fill={C.dark} />
           <path d={leafB.rib} stroke={C.near} strokeWidth="2" />
         </g>

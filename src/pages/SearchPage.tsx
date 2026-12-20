@@ -99,7 +99,7 @@ export function SearchPage({ products, params }: Props) {
   return (
     <>
       <section className="relative overflow-hidden border-b border-line">
-        <CanopyScene className="pointer-events-none absolute [mask-image:linear-gradient(to_right,transparent,black_30%,black_88%,transparent)] -right-24 bottom-0 w-[360px] opacity-25 sm:-right-10 sm:w-[460px] sm:opacity-40 lg:right-[max(0px,calc(50%-36rem))] lg:w-[520px] lg:opacity-100" />
+        <CanopyScene className="pointer-events-none absolute right-0 bottom-0 w-[360px] opacity-30 [mask-image:linear-gradient(to_right,transparent,black_35%)] sm:w-[460px] sm:opacity-40 lg:right-[max(0px,calc(50%-36rem))] lg:w-[520px] lg:opacity-100 lg:[mask-image:linear-gradient(to_right,transparent,black_30%,black_88%,transparent)]" />
         <div className="relative mx-auto max-w-6xl px-4 pt-10 pb-8 sm:pt-14">
           <h1 className="max-w-3xl font-display text-[2.4rem] leading-[1.02] font-bold tracking-[-0.035em] sm:text-6xl">
             Is there palm oil in it? Not in anything listed here.
