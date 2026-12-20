@@ -99,6 +99,54 @@ const TYPES = [
   'Washing-Up Liquid & Household Cleaners', 'Wine, Beer & Spirits', 'Other',
 ]
 
+// Which sections each product type belongs in. Used to fill the Types tab's
+// Sections column the first time, and as a fallback if the tabs are empty.
+const TYPE_SECTIONS = {
+  'Baking Ingredients': ['Cooking Oils, Baking & Flour'],
+  'Biscuits & Cookies': ['Biscuits, Cakes & Cereal Bars'],
+  'Bread, Rolls & Wraps': ['Bakery & Bread'],
+  'Breakfast Cereal & Granola': ['Breakfast Cereals', 'Pantry, Tins, Pasta, Rice & Spreads'],
+  'Butter & Yoghurt': ['Chilled & Dairy'],
+  'Cakes & Pastries': ['Bakery & Bread', 'Biscuits, Cakes & Cereal Bars'],
+  'Cereal Bars & Flapjacks': ['Biscuits, Cakes & Cereal Bars', 'Breakfast Cereals'],
+  'Cheese & Dairy Alternatives': ['Chilled & Dairy'],
+  Chocolate: ['Confectionery & Sweets'],
+  'Chocolate & Nut Spreads': ['Pantry, Tins, Pasta, Rice & Spreads'],
+  'Cooking Oil': ['Cooking Oils, Baking & Flour'],
+  Crisps: ['Crisps, Nuts & Savoury Snacks'],
+  'Dairy Milk & Plant Milk': ['Chilled & Dairy', 'Drinks, Tea, Coffee & Alcohol'],
+  Deodorant: ['Toiletries, Skincare & Cosmetics'],
+  'Dessert Mixes & Puddings': ['Cooking Oils, Baking & Flour', 'Chilled & Dairy'],
+  'Dog & Cat Food / Treats': ['Pet Food & Care'],
+  'Frozen Meals': ['Frozen Food'],
+  'Ice Cream & Lollies': ['Frozen Food'],
+  'Icing & Frosting': ['Cooking Oils, Baking & Flour'],
+  'Jam, Marmalade & Honey': ['Pantry, Tins, Pasta, Rice & Spreads'],
+  'Ketchup, Mayo & Dressings': ['Condiments, Sauces & Dressings'],
+  'Laundry Detergent & Fabric Softener': ['Household & Cleaning'],
+  'Lip Balm & Hand Cream': ['Toiletries, Skincare & Cosmetics'],
+  'Margarine & Spreadable Butter': ['Chilled & Dairy'],
+  'Nuts & Seeds': ['Crisps, Nuts & Savoury Snacks'],
+  'Pasta, Rice & Noodles': ['Pantry, Tins, Pasta, Rice & Spreads'],
+  'Peanut Butter': ['Pantry, Tins, Pasta, Rice & Spreads'],
+  Popcorn: ['Crisps, Nuts & Savoury Snacks'],
+  'Ready Meals & Pies': ['Chilled & Dairy', 'Frozen Food'],
+  'Savoury Crackers & Rice Cakes': ['Crisps, Nuts & Savoury Snacks'],
+  'Sauces & Gravy': ['Condiments, Sauces & Dressings'],
+  'Shampoo & Conditioner': ['Toiletries, Skincare & Cosmetics'],
+  'Soap, Shower Gel & Bath': ['Toiletries, Skincare & Cosmetics'],
+  'Soft Drinks & Juice': ['Drinks, Tea, Coffee & Alcohol'],
+  Soup: ['Pantry, Tins, Pasta, Rice & Spreads'],
+  'Stocks, Herbs & Spices': ['Pantry, Tins, Pasta, Rice & Spreads'],
+  'Sweets & Gummies': ['Confectionery & Sweets'],
+  'Tea & Coffee': ['Drinks, Tea, Coffee & Alcohol'],
+  'Tinned & Jarred Food': ['Pantry, Tins, Pasta, Rice & Spreads'],
+  'Toothpaste & Oral Care': ['Toiletries, Skincare & Cosmetics'],
+  'Washing-Up Liquid & Household Cleaners': ['Household & Cleaning'],
+  'Wine, Beer & Spirits': ['Drinks, Tea, Coffee & Alcohol'],
+  Other: [],
+}
+
 // The four products already in the old report, so the site isn't empty.
 const STARTER_PRODUCTS = [
   ['p-0001', 'Published', 'Fin Carré', 'Lidl', 'Fruit & Nut Milk Chocolate', 'Chocolate', 'Milk', '', '', 'No', '', '', '', '', '', '', ''],
@@ -134,6 +182,7 @@ function setup() {
   writeList(ss, TABS.shops, 'Shop', SHOPS)
   writeList(ss, TABS.sections, 'Section', SECTIONS)
   writeList(ss, TABS.types, 'Product type', TYPES)
+  upgradeLists()
 
   const products = ss.getSheetByName(TABS.products)
   if (products.getLastRow() === 1) {
@@ -195,6 +244,66 @@ function addDropdowns(ss) {
   sub.setConditionalFormatRules([rule])
 }
 
+// ------------------------------------------------- lists from the Sheet
+
+/**
+ * The shop, section and product-type lists, read from the Shops, Sections
+ * and Types tabs, so you change them in the Sheet alone. Types tab: column A
+ * is the type, column B the sections it belongs in, separated by semicolons.
+ * Falls back to the built-in lists if a tab is missing or empty.
+ */
+function getLists() {
+  const ss = SpreadsheetApp.getActive()
+  const column = (tab, col) => {
+    const sh = ss.getSheetByName(tab)
+    if (!sh || sh.getLastRow() < 2) return []
+    return sh
+      .getRange(2, col, sh.getLastRow() - 1, 1)
+      .getValues()
+      .map((r) => String(r[0]).trim())
+  }
+  const unique = (arr) => arr.filter((v, i, a) => v && a.indexOf(v) === i)
+  const shops = unique(column(TABS.shops, 1))
+  const sections = unique(column(TABS.sections, 1))
+  const typeNames = column(TABS.types, 1)
+  const typeSections = column(TABS.types, 2)
+  const types = {}
+  typeNames.forEach((name, i) => {
+    if (!name || types[name]) return
+    const listed = (typeSections[i] || '').split(';').map((x) => x.trim()).filter((x) => sections.indexOf(x) >= 0)
+    types[name] = listed
+  })
+  if (!shops.length || !sections.length || !Object.keys(types).length) {
+    return { shops: SHOPS, sections: SECTIONS, types: TYPE_SECTIONS, fromSheet: false }
+  }
+  if (shops.indexOf('Other') < 0) shops.push('Other')
+  if (!types['Other']) types['Other'] = []
+  return { shops: shops, sections: sections, types: types, fromSheet: true }
+}
+
+/**
+ * Run once from the editor after updating the script: adds a "Sections"
+ * column to the Types tab and fills any blank cells from the built-in list,
+ * and adds any built-in section missing from the Sections tab.
+ */
+function upgradeLists() {
+  const ss = SpreadsheetApp.getActive()
+  const types = ss.getSheetByName(TABS.types)
+  types.getRange(1, 1, 1, 2).setValues([['Product type', 'Sections (separate with ;)']]).setFontWeight('bold')
+  const last = types.getLastRow()
+  if (last >= 2) {
+    const rows = types.getRange(2, 1, last - 1, 2).getValues()
+    const filled = rows.map(([name, secs]) => [String(secs || '').trim() || (TYPE_SECTIONS[name] || []).join('; ')])
+    types.getRange(2, 2, filled.length, 1).setValues(filled)
+  }
+  types.setColumnWidth(1, 280)
+  types.setColumnWidth(2, 460)
+  const sec = ss.getSheetByName(TABS.sections)
+  const have = sec.getLastRow() > 1 ? sec.getRange(2, 1, sec.getLastRow() - 1, 1).getValues().map((r) => String(r[0]).trim()) : []
+  SECTIONS.filter((x) => have.indexOf(x) < 0).forEach((x) => sec.appendRow([x]))
+  Logger.log('Lists ready. Edit the Shops, Sections and Types tabs to change what the site offers.')
+}
+
 // ---------------------------------------------------------------- web app
 
 function doPost(e) {
@@ -216,7 +325,10 @@ function doPost(e) {
 
 function doGet(e) {
   const action = (e && e.parameter && e.parameter.action) || ''
-  if (action === 'products') return reply({ ok: true, products: publishedProducts() })
+  if (action === 'products') {
+    const lists = getLists()
+    return reply({ ok: true, products: publishedProducts(), lists: lists.fromSheet ? { shops: lists.shops, sections: lists.sections, types: lists.types } : null })
+  }
   if (action === 'photo') return reply(publishedPhoto(e.parameter.id))
   if (action === 'review') return reviewPage(e.parameter)
   if (action === 'report') return reportPage(e.parameter)
@@ -262,7 +374,8 @@ function saveSubmission(b) {
   if (!underRateLimit()) return { ok: false, error: 'Lots of submissions are arriving right now. Try again in an hour.' }
   const required = { brand: b.brand, name: b.name, shop: b.shop, section: b.section, type: b.type }
   for (const k of Object.keys(required)) if (!clean(required[k])) return { ok: false, error: `Missing ${k}.` }
-  if (SHOPS.indexOf(b.shop) < 0 || SECTIONS.indexOf(b.section) < 0 || TYPES.indexOf(b.type) < 0)
+  const lists = getLists()
+  if (lists.shops.indexOf(b.shop) < 0 || lists.sections.indexOf(b.section) < 0 || !lists.types[b.type])
     return { ok: false, error: 'Choose the shop, section and type from the lists.' }
   if (!b.photo || !b.photo.base64) return { ok: false, error: 'A photo of the ingredients is required.' }
 
@@ -325,7 +438,7 @@ function saveReport(b) {
   const productId = clean(b.productId, 40)
   const product = readTab(TABS.products).find((r) => String(r['Product ID']) === productId)
   if (!product) return { ok: false, error: 'That product is no longer listed.' }
-  const shop = SHOPS.indexOf(b.shop) >= 0 ? b.shop : ''
+  const shop = getLists().shops.indexOf(b.shop) >= 0 ? b.shop : ''
   const reason = safe(clean(b.reason, 120))
   const details = safe(clean(b.details, 1000))
   const id = 'r-' + Date.now()
@@ -970,8 +1083,9 @@ function saveSighting(b) {
   const productId = clean(b.productId, 40)
   const product = readTab(TABS.products).find((r) => String(r['Product ID']) === productId && r['Status'] === 'Published')
   if (!product) return { ok: false, error: 'That product is no longer listed.' }
-  if (SHOPS.indexOf(b.shop) < 0 || b.shop === 'Other') return { ok: false, error: 'Choose a shop from the list.' }
-  const section = SECTIONS.indexOf(b.section) >= 0 ? b.section : ''
+  const lists = getLists()
+  if (lists.shops.indexOf(b.shop) < 0 || b.shop === 'Other') return { ok: false, error: 'Choose a shop from the list.' }
+  const section = lists.sections.indexOf(b.section) >= 0 ? b.section : ''
   const already = readTab(TABS.listings).some((l) => String(l['Product ID']) === productId && l['Shop'] === b.shop)
   if (already) return { ok: true } // nothing to do
   const id = 'v-' + Date.now()

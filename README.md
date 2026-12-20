@@ -100,10 +100,15 @@ You'll also get a daily email at 8am when submissions or problem reports are wai
 
 ### Changing the lists
 
-Shops, sections and product types appear in two places. Keep them the same:
+Shops, sections and product types are edited in the Google Sheet only:
 
-- `src/data/lists.ts` (the website)
-- the `SHOPS`, `SECTIONS` and `TYPES` lists at the top of `apps-script/Code.gs`, and the Shops, Sections and Types tabs in the Sheet
+| Tab | What to do |
+| --- | --- |
+| **Shops** | One shop per row in column A. Add or delete rows. "Other" is always offered. |
+| **Sections** | One section per row in column A, in the order the site should show them. |
+| **Types** | Column A: the product type. Column B: the section or sections it belongs in, separated by semicolons, e.g. `Breakfast Cereals; Pantry, Tins, Pasta, Rice & Spreads`. A section with no types linked offers every type. |
+
+The site picks up changes at the next hourly update (or straight away: Actions → Sync products and deploy → Run workflow). Submissions are checked against the tabs immediately. Spell section names in column B exactly as in the Sections tab; names that don't match are ignored. If a tab is ever empty, the site falls back to its built-in lists in `src/data/lists.ts`.
 
 ---
 

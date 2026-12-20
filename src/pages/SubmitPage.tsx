@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import type { Product } from '../types'
-import { SEASONS, SECTIONS, SHOPS, typesForSection } from '../data/lists'
+import { SEASONS } from '../data/lists'
+import { useLists } from '../lib/lists'
 import type { PreparedPhoto } from '../lib/image'
 import { PhotoAndIngredients } from '../components/PhotoAndIngredients'
 import { findFlags } from '../lib/ingredients'
@@ -62,7 +63,8 @@ export function SubmitPage({ products }: { products: Product[] }) {
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => setForm((f) => ({ ...f, [key]: value }))
   const brands = useMemo(() => [...new Set(products.map((p) => p.brand))].sort(), [products])
-  const types = form.section ? typesForSection(form.section) : []
+  const lists = useLists()
+  const types = form.section ? lists.typesForSection(form.section) : []
   const flags = findFlags(form.ingredients)
   const duplicate =
     form.brand && form.name
@@ -253,7 +255,7 @@ export function SubmitPage({ products }: { products: Product[] }) {
               <span className="label">Shop</span>
               <select className="field" value={form.shop} onChange={(e) => set('shop', e.target.value)} required>
                 <option value="">Choose a shop</option>
-                {SHOPS.map((s) => (
+                {lists.shops.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>
@@ -264,11 +266,11 @@ export function SubmitPage({ products }: { products: Product[] }) {
               <select
                 className="field"
                 value={form.section}
-                onChange={(e) => setForm((f) => ({ ...f, section: e.target.value, type: typesForSection(e.target.value).includes(f.type) ? f.type : '' }))}
+                onChange={(e) => setForm((f) => ({ ...f, section: e.target.value, type: lists.typesForSection(e.target.value).includes(f.type) ? f.type : '' }))}
                 required
               >
                 <option value="">Choose a section</option>
-                {SECTIONS.map((s) => (
+                {lists.sections.map((s) => (
                   <option key={s}>{s}</option>
                 ))}
               </select>

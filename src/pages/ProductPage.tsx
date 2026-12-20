@@ -6,7 +6,7 @@ import { daysSince, formatDate, photoUrl, variantLine } from '../lib/data'
 import { href } from '../lib/router'
 import { send, submissionsEnabled } from '../lib/api'
 import { RECHECK_AFTER_DAYS, WIDELY_AVAILABLE_SHOPS } from '../config'
-import { SECTIONS, SHOPS } from '../data/lists'
+import { useLists } from '../lib/lists'
 import { PhotoAndIngredients } from '../components/PhotoAndIngredients'
 import type { PreparedPhoto } from '../lib/image'
 import { findFlags } from '../lib/ingredients'
@@ -260,7 +260,8 @@ function PhotoUpdate({ product, open, onOpenChange }: { product: Product; open: 
 /** "Seen it in another shop?": adds a shop to a product after you approve it. */
 function SeenElsewhere({ product }: { product: Product }) {
   const listed = new Set(product.listings.map((l) => l.shop))
-  const options = SHOPS.filter((s) => s !== 'Other' && !listed.has(s))
+  const lists = useLists()
+  const options = lists.shops.filter((s) => s !== 'Other' && !listed.has(s))
   const [open, setOpen] = useState(false)
   const [shop, setShop] = useState('')
   const [section, setSection] = useState(product.listings[0]?.section ?? '')
@@ -313,7 +314,7 @@ function SeenElsewhere({ product }: { product: Product }) {
         <label className="block">
           <span className="label">Section</span>
           <select className="field" value={section} onChange={(e) => setSection(e.target.value)}>
-            {SECTIONS.map((s) => (
+            {lists.sections.map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>

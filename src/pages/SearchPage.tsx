@@ -13,7 +13,7 @@ import {
   type Filters,
 } from '../lib/search'
 import { href, replaceRoute } from '../lib/router'
-import { SECTIONS, SHOPS, TYPE_NAMES } from '../data/lists'
+import { useLists } from '../lib/lists'
 
 type Props = { products: Product[]; params: URLSearchParams }
 
@@ -28,6 +28,7 @@ const memory = new Map<string, { limit: number; y: number }>()
 
 export function SearchPage({ products, params }: Props) {
   const index = useMemo(() => buildIndex(products), [products])
+  const lists = useLists()
   const filters = filtersFromParams(params)
   const [q, setQ] = useState(filters.q)
   const sort = params.get('sort') === 'az' ? 'az' : 'default'
@@ -87,12 +88,12 @@ export function SearchPage({ products, params }: Props) {
   const brands = [...new Set(products.map((p) => p.brand))].sort((a, b) => a.localeCompare(b))
   const active =
     filters.shop || filters.section || filters.type || filters.brand || filters.seasonal || filters.hideCaution
-  const shopsWithProducts = SHOPS.filter((s) => products.some((p) => p.listings.some((l) => l.shop === s)))
+  const shopsWithProducts = lists.shops.filter((s) => products.some((p) => p.listings.some((l) => l.shop === s)))
   // Home view: no search words and no filters. Shows recent products and sections
   // instead of the whole list, which gets unwieldy once there are hundreds.
   const listMode = Boolean(filters.q.trim()) || Boolean(active) || showAll
   const recent = useMemo(() => [...products].sort(byNewest).slice(0, RECENT), [products])
-  const sectionTiles = SECTIONS.map((name) => ({ name, count: counts.section.get(name) ?? 0 })).filter((t) => t.count > 0)
+  const sectionTiles = lists.sections.map((name) => ({ name, count: counts.section.get(name) ?? 0 })).filter((t) => t.count > 0)
   const shown = results.slice(0, limit)
   const remaining = results.length - shown.length
 
@@ -155,9 +156,9 @@ export function SearchPage({ products, params }: Props) {
 
       <section className="mx-auto max-w-6xl px-4 py-6">
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-          <FacetSelect label="Shop" value={filters.shop} options={SHOPS} counts={counts.shop} onChange={(v) => update({ shop: v })} />
-          <FacetSelect label="Section" value={filters.section} options={SECTIONS} counts={counts.section} onChange={(v) => update({ section: v })} />
-          <FacetSelect label="Product type" value={filters.type} options={TYPE_NAMES} counts={counts.type} onChange={(v) => update({ type: v })} />
+          <FacetSelect label="Shop" value={filters.shop} options={lists.shops} counts={counts.shop} onChange={(v) => update({ shop: v })} />
+          <FacetSelect label="Section" value={filters.section} options={lists.sections} counts={counts.section} onChange={(v) => update({ section: v })} />
+          <FacetSelect label="Product type" value={filters.type} options={lists.typeNames} counts={counts.type} onChange={(v) => update({ type: v })} />
           <FacetSelect label="Brand" value={filters.brand} options={brands} counts={counts.brand} onChange={(v) => update({ brand: v })} />
           <label className="block">
             <span className="mb-1 block text-sm text-ink-soft">Seasonal</span>
@@ -296,7 +297,9 @@ function FacetSelect({
   counts: Map<string, number>
   onChange: (v: string) => void
 }) {
-  const available = options.filter((o) => (counts.get(o) ?? 0) > 0 || o === value)
+  // Values still on products but since removed from a list stay filterable.
+  const extra = [...counts.keys()].filter((k) => !options.includes(k)).sort((a, b) => a.localeCompare(b))
+  const available = [...options, ...extra].filter((o) => (counts.get(o) ?? 0) > 0 || o === value)
   return (
     <label className="block">
       <span className="mb-1 block text-sm text-ink-soft">{label}</span>

@@ -31,7 +31,7 @@ async function getJson(query) {
   return body
 }
 
-const { products } = await getJson('action=products')
+const { products, lists } = await getJson('action=products')
 if (!Array.isArray(products)) throw new Error('Unexpected reply: no products list')
 // Safety net: never wipe the site because of a bad reply.
 if (products.length === 0) throw new Error('The Sheet returned no published products; leaving the site as it is.')
@@ -88,3 +88,25 @@ if (before.replace(/"generatedAt":[^\n]*\n\s*/, '') !== out.replace(/"generatedA
   console.log('products.json unchanged')
 }
 await writeFile(path.join(dataDir, 'photo-index.json'), JSON.stringify(nextIndex, null, 2) + '\n')
+
+// Shops, sections and product types from the Sheet's tabs. Only written when
+// the Sheet supplied all three, so the site keeps its built-in lists otherwise.
+const listsFile = path.join(dataDir, 'lists.json')
+const goodLists =
+  lists &&
+  Array.isArray(lists.shops) && lists.shops.length > 0 &&
+  Array.isArray(lists.sections) && lists.sections.length > 0 &&
+  lists.types && typeof lists.types === 'object' && Object.keys(lists.types).length > 0
+if (goodLists) {
+  const next = JSON.stringify({ shops: lists.shops, sections: lists.sections, types: lists.types }, null, 2) + '\n'
+  let prev = ''
+  try {
+    prev = await readFile(listsFile, 'utf8')
+  } catch {}
+  if (prev !== next) {
+    await writeFile(listsFile, next)
+    console.log(`lists.json updated: ${lists.shops.length} shops, ${lists.sections.length} sections, ${Object.keys(lists.types).length} types`)
+  }
+} else {
+  console.log('The Sheet sent no lists; keeping the current ones.')
+}
