@@ -28,18 +28,18 @@
     "Bakery & Bread",
     "Biscuits, Cakes, & Cereal Bars",
     "Breakfast Cereals",
-    "Chilled, & Dairy",
+    "Chilled & Dairy",
     "Condiments, Sauces, & Dressings",
-    "Confectionery, & Sweets",
+    "Confectionery & Sweets",
     "Cooking Oils, Baking, & Flour",
     "Crisps, Nuts, & Savoury Snacks",
     "Drinks, Tea, Coffee, & Alcohol",
     "Free From",
     "Fresh Meat, Fish, Fruit, & Veg",
     "Frozen Food",
-    "Household, & Cleaning",
+    "Household & Cleaning",
     "Pantry, Tins, Pasta, Rice, & Spreads",
-    "Pet Food, & Care",
+    "Pet Food & Care",
     "Toiletries, Skincare, & Cosmetics",
     "World Foods"
   ],
@@ -57,7 +57,9 @@
       "Breakfast Cereals",
       "Pantry, Tins, Pasta, Rice, & Spreads"
     ],
-    "Butter, & Yoghurt": [],
+    "Butter, & Yoghurt": [
+      "Chilled & Dairy"
+    ],
     "Cakes, & Pastries": [
       "Bakery & Bread",
       "Biscuits, Cakes, & Cereal Bars"
@@ -66,8 +68,12 @@
       "Biscuits, Cakes, & Cereal Bars",
       "Breakfast Cereals"
     ],
-    "Cheese, & Dairy Alternatives": [],
-    "Chocolate": [],
+    "Cheese, & Dairy Alternatives": [
+      "Chilled & Dairy"
+    ],
+    "Chocolate": [
+      "Confectionery & Sweets"
+    ],
     "Chocolate, & Nut Spreads": [
       "Pantry, Tins, Pasta, Rice, & Spreads"
     ],
@@ -78,15 +84,19 @@
       "Crisps, Nuts, & Savoury Snacks"
     ],
     "Dairy Milk, & Plant Milk": [
+      "Chilled & Dairy",
       "Drinks, Tea, Coffee, & Alcohol"
     ],
     "Deodorant": [
       "Toiletries, Skincare, & Cosmetics"
     ],
     "Dessert Mixes, & Puddings": [
-      "Cooking Oils, Baking, & Flour"
+      "Cooking Oils, Baking, & Flour",
+      "Chilled & Dairy"
     ],
-    "Dog, & Cat Food / Treats": [],
+    "Dog, & Cat Food / Treats": [
+      "Pet Food & Care"
+    ],
     "Frozen Meals": [
       "Frozen Food"
     ],
@@ -102,11 +112,15 @@
     "Ketchup, Mayo, & Dressings": [
       "Condiments, Sauces, & Dressings"
     ],
-    "Laundry Detergent, & Fabric Softener": [],
+    "Laundry Detergent, & Fabric Softener": [
+      "Household & Cleaning"
+    ],
     "Lip Balm, & Hand Cream": [
       "Toiletries, Skincare, & Cosmetics"
     ],
-    "Margarine, & Spreadable Butter": [],
+    "Margarine, & Spreadable Butter": [
+      "Chilled & Dairy"
+    ],
     "Nuts, & Seeds": [
       "Crisps, Nuts, & Savoury Snacks"
     ],
@@ -120,6 +134,7 @@
       "Crisps, Nuts, & Savoury Snacks"
     ],
     "Ready Meals, & Pies": [
+      "Chilled & Dairy",
       "Frozen Food"
     ],
     "Savoury Crackers, & Rice Cakes": [
@@ -143,7 +158,9 @@
     "Stocks, Herbs, & Spices": [
       "Pantry, Tins, Pasta, Rice, & Spreads"
     ],
-    "Sweets, & Gummies": [],
+    "Sweets, & Gummies": [
+      "Confectionery & Sweets"
+    ],
     "Tea, & Coffee": [
       "Drinks, Tea, Coffee, & Alcohol"
     ],
@@ -153,7 +170,9 @@
     "Toothpaste, & Oral Care": [
       "Toiletries, Skincare, & Cosmetics"
     ],
-    "Washing-Up Liquid, & Household Cleaners": [],
+    "Washing-Up Liquid, & Household Cleaners": [
+      "Household & Cleaning"
+    ],
     "Wine, Beer, & Spirits": [
       "Drinks, Tea, Coffee, & Alcohol"
     ],
