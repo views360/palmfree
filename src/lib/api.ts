@@ -32,6 +32,14 @@ export type ReportPayload = {
   turnstileToken: string
 }
 
+export type PhotoPayload = {
+  kind: 'photo'
+  productId: string
+  ingredients: string
+  photo: { base64: string; mimeType: 'image/jpeg' }
+  turnstileToken: string
+}
+
 export type SightingPayload = {
   kind: 'sighting'
   productId: string
@@ -72,7 +80,7 @@ export const submissionsEnabled = Boolean(SUBMIT_URL)
  * browser makes a "simple" request, which Apps Script can answer.
  */
 export async function send(
-  payload: SubmissionPayload | ReportPayload | SightingPayload | ContactPayload | AdminPayload,
+  payload: SubmissionPayload | ReportPayload | PhotoPayload | SightingPayload | ContactPayload | AdminPayload,
 ): Promise<Reply> {
   if (!SUBMIT_URL) return { ok: false, error: 'Submissions are not switched on yet.' }
   let res: Response

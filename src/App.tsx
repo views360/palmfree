@@ -41,7 +41,7 @@ export default function App() {
     )
   else if (path.startsWith('/product/')) {
     const id = decodeURIComponent(path.slice('/product/'.length))
-    page = <ProductPage product={products.find((p) => p.id === id)} openReport={params.get('report') === '1'} />
+    page = <ProductPage key={id} product={products.find((p) => p.id === id)} openReport={params.get('report') === '1'} />
   } else page = <SearchPage products={products} params={params} />
 
   const titles: Record<string, string> = { '/submit': 'Add a product', '/about': 'About', '/admin': 'Admin', '/contact': 'Contact' }

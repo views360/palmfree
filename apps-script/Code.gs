@@ -17,6 +17,8 @@
  *                  photos of rejected submissions after 30 days
  *   saveSighting   "Seen it in another shop?": emails you Add / Dismiss
  *                  buttons; Add puts the shop on the product
+ *   savePhotoUpdate  an ingredients photo for a product listed without one
+ *                  (or a newer one); Approve puts it on the product
  *   saveMessage    receives messages from the site's contact form and
  *                  emails them to you (reply goes straight to the sender)
  *   notifyAdmin    emails you each new submission with its photo and
@@ -40,6 +42,7 @@ const TABS = {
   reports: 'Reports',
   messages: 'Messages',
   sightings: 'Sightings',
+  photoUpdates: 'Photo updates',
   shops: 'Shops',
   sections: 'Sections',
   types: 'Types',
@@ -61,6 +64,7 @@ const HEADERS = {
   Reports: ['Report ID', 'Created at', 'Product ID', 'Reason', 'Details', 'Resolved'],
   Messages: ['Message ID', 'Received at', 'Topic', 'Message', 'Reply email', 'Page', 'Device', 'Handled'],
   Sightings: ['Sighting ID', 'Received at', 'Product ID', 'Shop', 'Section', 'Aisle sign', 'Status'],
+  'Photo updates': ['Update ID', 'Received at', 'Product ID', 'Photo', 'Ingredients text', 'Warning words', 'Caution', 'Photo file ID', 'Status'],
 }
 
 const STATUSES = ['Pending', 'Approved', 'Hold', 'Rejected']
@@ -202,6 +206,7 @@ function doPost(e) {
     if (body.kind === 'report') return reply(saveReport(body))
     if (body.kind === 'contact') return reply(saveMessage(body))
     if (body.kind === 'sighting') return reply(saveSighting(body))
+    if (body.kind === 'photo') return reply(savePhotoUpdate(body))
     return reply({ ok: false, error: 'Unknown request.' })
   } catch (err) {
     console.error(err)
@@ -216,6 +221,7 @@ function doGet(e) {
   if (action === 'review') return reviewPage(e.parameter)
   if (action === 'report') return reportPage(e.parameter)
   if (action === 'sighting') return sightingPage(e.parameter)
+  if (action === 'photoUpdate') return photoUpdatePage(e.parameter)
   return reply({ ok: true, service: 'palmfree' })
 }
 
@@ -1079,5 +1085,161 @@ function applySightingDecision(id, token, decision) {
     message = 'Dismissed. Nothing on the site has changed.'
   }
   PropertiesService.getScriptProperties().deleteProperty('sighting_' + id)
+  return message
+}
+
+// --------------------------------- ingredients photos for existing products
+
+function savePhotoUpdate(b) {
+  if (!underRateLimit()) return { ok: false, error: 'Lots of photos are arriving right now. Try again in an hour.' }
+  const productId = clean(b.productId, 40)
+  const product = readTab(TABS.products).find((r) => String(r['Product ID']) === productId && r['Status'] === 'Published')
+  if (!product) return { ok: false, error: 'That product is no longer listed.' }
+  if (!b.photo || !b.photo.base64) return { ok: false, error: 'A photo of the ingredients is required.' }
+  const bytes = Utilities.base64Decode(b.photo.base64)
+  if (bytes.length > MAX_PHOTO_BYTES) return { ok: false, error: 'The photo is too large. Try taking it again.' }
+  if (!(bytes[0] === -1 && bytes[1] === -40)) return { ok: false, error: 'The photo must be a JPEG.' }
+  const ingredients = clean(b.ingredients, 3000)
+  if ((ingredients.match(PALM_WORDS) || []).length)
+    return { ok: false, error: 'The ingredients now include palm oil. Use “Report a problem” instead so it can be withdrawn.' }
+  const caution = ingredients.match(CAUTION_WORDS) || []
+
+  const id = 'u-' + Date.now()
+  const folder = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty('PHOTO_FOLDER_ID'))
+  const file = folder.createFile(Utilities.newBlob(bytes, 'image/jpeg', id + '.jpg'))
+  const lock = LockService.getScriptLock()
+  lock.waitLock(20000)
+  try {
+    ensureTab(TABS.photoUpdates)
+    appendRow(TABS.photoUpdates, {
+      'Update ID': id,
+      'Received at': new Date(),
+      'Product ID': productId,
+      Photo: `=HYPERLINK("${file.getUrl()}", "Open photo")`,
+      'Ingredients text': safe(ingredients),
+      'Warning words': unique(caution).join(', '),
+      Caution: cautionNotes(caution).join('; '),
+      'Photo file ID': file.getId(),
+      Status: 'Pending',
+    })
+  } finally {
+    lock.releaseLock()
+  }
+  const token = Utilities.getUuid()
+  PropertiesService.getScriptProperties().setProperty('photo_' + id, token)
+  try {
+    notifyPhotoUpdate(id, token, product, ingredients, unique(caution).join(', '), file.getBlob())
+  } catch (err) {
+    console.warn('Photo update email failed', err)
+  }
+  return { ok: true }
+}
+
+function notifyPhotoUpdate(id, token, product, ingredients, warn, blob) {
+  const name = `${product['Brand']} ${product['Product name']}`
+  const base = ScriptApp.getService().getUrl()
+  const link = (decision) =>
+    `${base}?action=photoUpdate&id=${encodeURIComponent(id)}&token=${encodeURIComponent(token)}&decision=${decision}`
+  const button = (decision, label, colour) =>
+    `<a href="${link(decision)}" style="display:inline-block;padding:12px 20px;margin:0 8px 8px 0;border-radius:6px;background:${colour};color:#fff;font-weight:bold;text-decoration:none">${esc(label)}</a>`
+  const had = product['Photo file ID'] ? 'a newer ingredients photo' : 'the missing ingredients photo'
+  const html = `<div style="font-family:Arial,sans-serif;font-size:15px;color:#14302a;max-width:560px">
+    <p style="margin:0 0 4px;color:#4b5d57">Someone has sent ${had}</p>
+    <h2 style="margin:0 0 12px">${esc(name)}</h2>
+    ${ingredients ? `<p><b>Ingredients typed:</b> ${esc(ingredients)}</p>` : ''}
+    ${warn ? `<p style="padding:10px;background:#fdf0d5;color:#9a5a00;border-radius:6px"><b>Check carefully:</b> ${esc(warn)}</p>` : ''}
+    <p><img src="cid:label" alt="Ingredients photo" style="max-width:100%;border:1px solid #d6d9d2;border-radius:4px"></p>
+    <p>${button('approve', 'Approve photo', '#17453a')}${button('dismiss', 'Dismiss', '#4b5d57')}</p>
+    <p style="color:#4b5d57;font-size:13px">Each button opens a page where you confirm.</p>
+  </div>`
+  MailApp.sendEmail({
+    to: Session.getEffectiveUser().getEmail(),
+    subject: `palmfree photo: ${name}`,
+    body: `Someone has sent ${had} for ${name}.`,
+    htmlBody: html,
+    inlineImages: { label: blob },
+  })
+}
+
+function findPhotoUpdate(id, token) {
+  const expected = PropertiesService.getScriptProperties().getProperty('photo_' + id)
+  if (!id || !token || !expected || expected !== token)
+    return { ok: false, error: 'This link has expired or was already used. Check the Photo updates tab in the Sheet instead.' }
+  const u = readTab(TABS.photoUpdates).find((x) => String(x['Update ID']) === String(id))
+  if (!u) return { ok: false, error: 'That photo is no longer in the Sheet.' }
+  return { ok: true, update: u }
+}
+
+function photoUpdatePage(p) {
+  const found = findPhotoUpdate(p.id, p.token)
+  const decision = p.decision === 'approve' ? 'approve' : 'dismiss'
+  let body
+  if (!found.ok) {
+    body = `<h1>Can’t act on this</h1><p>${esc(found.error)}</p>`
+  } else {
+    const u = found.update
+    const product = readTab(TABS.products).find((x) => String(x['Product ID']) === String(u['Product ID']))
+    const name = product ? `${product['Brand']} ${product['Product name']}` : u['Product ID']
+    const verb = decision === 'approve' ? 'Approve photo' : 'Dismiss'
+    body = `<p class="muted">Ingredients photo</p><h1>${esc(name)}</h1>
+      ${u['Ingredients text'] ? `<p>${esc(u['Ingredients text'])}</p>` : '<p class="muted">No ingredients typed.</p>'}
+      <button id="go" class="${decision}">${esc(verb)}</button>
+      <p id="msg" role="status"></p>
+      <script>
+        document.getElementById('go').onclick = function () {
+          var btn = this; btn.disabled = true; btn.textContent = 'Saving…'
+          google.script.run
+            .withSuccessHandler(function (m) { btn.remove(); document.getElementById('msg').textContent = m })
+            .withFailureHandler(function (e) { btn.disabled = false; btn.textContent = ${JSON.stringify(verb)}; document.getElementById('msg').textContent = e.message })
+            .applyPhotoDecision(${JSON.stringify(String(p.id))}, ${JSON.stringify(String(p.token))}, ${JSON.stringify(decision)})
+        }
+      </script>`
+  }
+  const html = `<!doctype html><html><head><style>
+    body{font-family:Arial,sans-serif;color:#14302a;background:#f4f6f1;margin:0;padding:24px;font-size:17px;max-width:520px}
+    h1{margin:0 0 8px;font-size:26px}.muted{color:#4b5d57;margin:0}
+    button{font-size:18px;font-weight:bold;color:#fff;border:0;border-radius:6px;padding:14px 28px;margin-top:8px;background:#4b5d57}
+    button.approve{background:#17453a}#msg{font-weight:bold;margin-top:16px}
+  </style></head><body>${body}</body></html>`
+  return HtmlService.createHtmlOutput(html).setTitle('palmfree photo').addMetaTag('viewport', 'width=device-width, initial-scale=1')
+}
+
+/** Called by the photo confirm page. */
+function applyPhotoDecision(id, token, decision) {
+  const found = findPhotoUpdate(id, token)
+  if (!found.ok) throw new Error(found.error)
+  const u = found.update
+  const sh = SpreadsheetApp.getActive().getSheetByName(TABS.photoUpdates)
+  const statusCol = HEADERS['Photo updates'].indexOf('Status') + 1
+  let message
+  if (decision === 'approve') {
+    const lock = LockService.getScriptLock()
+    lock.waitLock(20000)
+    try {
+      const p = readTab(TABS.products).find((x) => String(x['Product ID']) === String(u['Product ID']))
+      if (!p) throw new Error('That product isn’t in the Products tab any more.')
+      const psh = SpreadsheetApp.getActive().getSheetByName(TABS.products)
+      const pc = (h) => HEADERS.Products.indexOf(h) + 1
+      psh.getRange(p._row, pc('Photo file ID')).setValue(u['Photo file ID'])
+      if (u['Ingredients text']) {
+        psh.getRange(p._row, pc('Ingredients text')).setValue(u['Ingredients text'])
+        psh.getRange(p._row, pc('Caution')).setValue(u['Caution'])
+      }
+      psh.getRange(p._row, pc('Last verified')).setValue(new Date())
+    } finally {
+      lock.releaseLock()
+    }
+    sh.getRange(u._row, statusCol).setValue('Approved')
+    message = `Approved. The photo will be on the site ${publishedWhen(triggerPublish())}.`
+  } else {
+    try {
+      DriveApp.getFileById(u['Photo file ID']).setTrashed(true)
+    } catch (err) {
+      console.warn('Photo already gone', u['Photo file ID'])
+    }
+    sh.getRange(u._row, statusCol).setValue('Dismissed')
+    message = 'Dismissed. The photo has been deleted and nothing on the site has changed.'
+  }
+  PropertiesService.getScriptProperties().deleteProperty('photo_' + id)
   return message
 }

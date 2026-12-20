@@ -7,12 +7,16 @@ import { href } from '../lib/router'
 import { send, submissionsEnabled } from '../lib/api'
 import { RECHECK_AFTER_DAYS, WIDELY_AVAILABLE_SHOPS } from '../config'
 import { SECTIONS, SHOPS } from '../data/lists'
+import { PhotoAndIngredients } from '../components/PhotoAndIngredients'
+import type { PreparedPhoto } from '../lib/image'
+import { findFlags } from '../lib/ingredients'
 import { Turnstile } from '../components/Turnstile'
 import { useAdminKey } from '../lib/admin'
 import { contactHref } from '../lib/contact'
 
 export function ProductPage({ product: p, openReport = false }: { product: Product | undefined; openReport?: boolean }) {
   const [zoom, setZoom] = useState(false)
+  const [photoFormOpen, setPhotoFormOpen] = useState(false)
   if (!p) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-12">
@@ -96,7 +100,9 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
             {p.ingredients ? (
               <Ingredients text={p.ingredients} />
             ) : (
-              <p className="text-ink-soft">Not typed out yet. The photo of the label is the record.</p>
+              <p className="text-ink-soft">
+                {photo ? 'Not typed out yet. The photo of the label is the record.' : 'Not recorded yet. Add a photo of the label to fill this in.'}
+              </p>
             )}
             {(p.caution?.length ?? 0) > 0 && (
               <p className="mt-3 rounded-md bg-caution-soft p-3 text-[0.95rem]">
@@ -121,6 +127,7 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
             )}
           </dl>
 
+          <PhotoUpdate product={p} open={photoFormOpen} onOpenChange={setPhotoFormOpen} />
           <AdminPanel product={p} />
           <ReportProblem product={p} startOpen={openReport} />
         </div>
@@ -132,12 +139,14 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
             </button>
           ) : (
             <div className="grid aspect-[4/3] place-items-center rounded-[3px] border border-dashed border-ink-soft/40 bg-card p-6 text-center text-ink-soft">
-              <p>
-                No photo of the ingredients yet.{' '}
-                <a className="underline" href={href('/submit')}>
-                  Add this product with a photo
-                </a>
-              </p>
+              <div>
+                <p>No photo of the ingredients yet.</p>
+                {submissionsEnabled && (
+                  <button className="btn-primary mt-3" onClick={() => setPhotoFormOpen(true)}>
+                    Add the ingredients photo
+                  </button>
+                )}
+              </div>
             </div>
           )}
           <figcaption className="mt-2 text-sm text-ink-soft">
@@ -162,6 +171,89 @@ export function ProductPage({ product: p, openReport = false }: { product: Produ
         </div>
       )}
     </article>
+  )
+}
+
+/**
+ * "Add the ingredients photo" for products listed without one, or
+ * "Send a newer photo" when the label may have changed. You approve it by email.
+ */
+function PhotoUpdate({ product, open, onOpenChange }: { product: Product; open: boolean; onOpenChange: (v: boolean) => void }) {
+  const [photo, setPhoto] = useState<PreparedPhoto>()
+  const [ingredients, setIngredients] = useState('')
+  const [confirmed, setConfirmed] = useState(false)
+  const [token, setToken] = useState('')
+  const [state, setState] = useState<'idle' | 'sending' | 'sent' | { error: string }>('idle')
+  const ref = useRef<HTMLElement>(null)
+  const hasPhoto = Boolean(product.photo)
+
+  useEffect(() => {
+    if (open) requestAnimationFrame(() => ref.current?.scrollIntoView({ block: 'start' }))
+  }, [open])
+
+  if (!submissionsEnabled) return null
+  if (state === 'sent') {
+    return (
+      <p className="mt-8 max-w-2xl rounded-md bg-leaf-soft p-4">
+        Thanks. Your photo will appear on this product once it’s been checked.
+      </p>
+    )
+  }
+  if (!open) {
+    return hasPhoto ? (
+      <button className="mt-6 block text-ink-soft underline hover:text-ink" onClick={() => onOpenChange(true)}>
+        Has the label changed? Send a newer photo
+      </button>
+    ) : (
+      <button className="btn-quiet mt-6" onClick={() => onOpenChange(true)}>
+        Add the ingredients photo
+      </button>
+    )
+  }
+  return (
+    <section ref={ref} className="mt-8 max-w-2xl scroll-mt-24 rounded-md border border-line bg-card p-4" aria-labelledby="photo-update">
+      <h2 id="photo-update" className="font-display text-xl font-semibold">
+        {hasPhoto ? 'Send a newer photo' : 'Add the ingredients photo'}
+      </h2>
+      <p className="mb-4 text-ink-soft">
+        {product.brand} {product.name}
+      </p>
+      <form
+        noValidate
+        className="space-y-4"
+        onSubmit={async (e) => {
+          e.preventDefault()
+          if (!photo) return setState({ error: 'Take or choose a photo of the ingredients first.' })
+          if (findFlags(ingredients).palm.length) return setState({ error: 'The ingredients now include palm oil. Use “Report a problem” instead so it can be withdrawn.' })
+          if (!confirmed) return setState({ error: 'Tick the box to confirm you checked the label for palm oil.' })
+          setState('sending')
+          const r = await send({
+            kind: 'photo',
+            productId: product.id,
+            ingredients: ingredients.trim(),
+            photo: { base64: photo.base64, mimeType: 'image/jpeg' },
+            turnstileToken: token,
+          })
+          setState(r.ok ? 'sent' : { error: r.error })
+        }}
+      >
+        <PhotoAndIngredients photo={photo} onPhotoChange={setPhoto} ingredients={ingredients} onIngredientsChange={setIngredients} />
+        <label className="flex items-start gap-3">
+          <input type="checkbox" className="mt-1 h-5 w-5 flex-none accent-leaf" checked={confirmed} onChange={(e) => setConfirmed(e.target.checked)} />
+          <span>I’ve read the ingredients and there’s no palm oil or palm derivative on the label.</span>
+        </label>
+        <Turnstile onToken={setToken} />
+        {typeof state === 'object' && <p className="text-palm">{state.error}</p>}
+        <div className="flex flex-wrap gap-2">
+          <button className="btn-primary" disabled={state === 'sending'}>
+            {state === 'sending' ? 'Sending…' : 'Send for checking'}
+          </button>
+          <button type="button" className="btn-quiet" onClick={() => onOpenChange(false)}>
+            Cancel
+          </button>
+        </div>
+      </form>
+    </section>
   )
 }
 
