@@ -1,0 +1,187 @@
+{
+  "shops": [
+    "Aldi",
+    "Amazon UK",
+    "Asda",
+    "B&M",
+    "Boots",
+    "Co-op",
+    "Costco",
+    "Farmfoods",
+    "Holland & Barrett",
+    "Home Bargains",
+    "Iceland",
+    "Lidl",
+    "M&S Food",
+    "Morrisons",
+    "Ocado",
+    "Sainsbury's",
+    "Superdrug",
+    "Tesco",
+    "The Food Warehouse",
+    "Waitrose",
+    "Other"
+  ],
+  "sections": [
+    "Bakery & Bread",
+    "Biscuits, Cakes, & Cereal Bars",
+    "Breakfast Cereals",
+    "Chilled & Dairy",
+    "Condiments, Sauces, & Dressings",
+    "Confectionery & Sweets",
+    "Cooking Oils, Baking, & Flour",
+    "Crisps, Nuts, & Savoury Snacks",
+    "Drinks, Tea, Coffee, & Alcohol",
+    "Free From",
+    "Fresh Meat, Fish, Fruit, & Veg",
+    "Frozen Food",
+    "Household & Cleaning",
+    "Pantry, Tins, Pasta, Rice, & Spreads",
+    "Pet Food & Care",
+    "Toiletries, Skincare, & Cosmetics",
+    "World Foods",
+    "Biscuits, Cakes & Cereal Bars",
+    "Condiments, Sauces & Dressings",
+    "Cooking Oils, Baking & Flour",
+    "Crisps, Nuts & Savoury Snacks",
+    "Drinks, Tea, Coffee & Alcohol",
+    "Fresh Meat, Fish, Fruit & Veg",
+    "Pantry, Tins, Pasta, Rice & Spreads",
+    "Toiletries, Skincare & Cosmetics"
+  ],
+  "types": {
+    "Baking Ingredients": [
+      "Cooking Oils, Baking & Flour"
+    ],
+    "Biscuits & Cookies": [
+      "Biscuits, Cakes & Cereal Bars"
+    ],
+    "Bread, Rolls & Wraps": [
+      "Bakery & Bread"
+    ],
+    "Breakfast Cereal & Granola": [
+      "Breakfast Cereals",
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Butter & Yoghurt": [
+      "Chilled & Dairy"
+    ],
+    "Cakes & Pastries": [
+      "Bakery & Bread",
+      "Biscuits, Cakes & Cereal Bars"
+    ],
+    "Cereal Bars & Flapjacks": [
+      "Biscuits, Cakes & Cereal Bars",
+      "Breakfast Cereals"
+    ],
+    "Cheese & Dairy Alternatives": [
+      "Chilled & Dairy"
+    ],
+    "Chocolate": [
+      "Confectionery & Sweets"
+    ],
+    "Chocolate & Nut Spreads": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Cooking Oil": [
+      "Cooking Oils, Baking & Flour"
+    ],
+    "Crisps": [
+      "Crisps, Nuts & Savoury Snacks"
+    ],
+    "Dairy Milk & Plant Milk": [
+      "Chilled & Dairy",
+      "Drinks, Tea, Coffee & Alcohol"
+    ],
+    "Deodorant": [
+      "Toiletries, Skincare & Cosmetics"
+    ],
+    "Dessert Mixes & Puddings": [
+      "Cooking Oils, Baking & Flour",
+      "Chilled & Dairy"
+    ],
+    "Dog & Cat Food / Treats": [
+      "Pet Food & Care"
+    ],
+    "Frozen Meals": [
+      "Frozen Food"
+    ],
+    "Ice Cream & Lollies": [
+      "Frozen Food"
+    ],
+    "Icing & Frosting": [
+      "Cooking Oils, Baking & Flour"
+    ],
+    "Jam, Marmalade & Honey": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Ketchup, Mayo & Dressings": [
+      "Condiments, Sauces & Dressings"
+    ],
+    "Laundry Detergent & Fabric Softener": [
+      "Household & Cleaning"
+    ],
+    "Lip Balm & Hand Cream": [
+      "Toiletries, Skincare & Cosmetics"
+    ],
+    "Margarine & Spreadable Butter": [
+      "Chilled & Dairy"
+    ],
+    "Nuts & Seeds": [
+      "Crisps, Nuts & Savoury Snacks"
+    ],
+    "Pasta, Rice & Noodles": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Peanut Butter": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Popcorn": [
+      "Crisps, Nuts & Savoury Snacks"
+    ],
+    "Ready Meals & Pies": [
+      "Chilled & Dairy",
+      "Frozen Food"
+    ],
+    "Savoury Crackers & Rice Cakes": [
+      "Crisps, Nuts & Savoury Snacks"
+    ],
+    "Sauces & Gravy": [
+      "Condiments, Sauces & Dressings"
+    ],
+    "Shampoo & Conditioner": [
+      "Toiletries, Skincare & Cosmetics"
+    ],
+    "Soap, Shower Gel & Bath": [
+      "Toiletries, Skincare & Cosmetics"
+    ],
+    "Soft Drinks & Juice": [
+      "Drinks, Tea, Coffee & Alcohol"
+    ],
+    "Soup": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Stocks, Herbs & Spices": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Sweets & Gummies": [
+      "Confectionery & Sweets"
+    ],
+    "Tea & Coffee": [
+      "Drinks, Tea, Coffee & Alcohol"
+    ],
+    "Tinned & Jarred Food": [
+      "Pantry, Tins, Pasta, Rice & Spreads"
+    ],
+    "Toothpaste & Oral Care": [
+      "Toiletries, Skincare & Cosmetics"
+    ],
+    "Washing-Up Liquid & Household Cleaners": [
+      "Household & Cleaning"
+    ],
+    "Wine, Beer & Spirits": [
+      "Drinks, Tea, Coffee & Alcohol"
+    ],
+    "Other": []
+  }
+}
