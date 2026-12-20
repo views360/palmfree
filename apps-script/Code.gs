@@ -393,7 +393,7 @@ function saveMessage(b) {
         message +
         `\n\n---\n` +
         (email ? `Reply to this email to answer them (${email}).\n` : 'No reply address given.\n') +
-        `Page: ${clean(b.page, 300)}\nDevice: ${clean(b.device, 300)}\n\n${SpreadsheetApp.getActive().getUrl()}`,
+        `Page: ${clean(b.page, 300)}\nDevice: ${clean(b.device, 300)}`,
     }
     if (email) mail.replyTo = email
     MailApp.sendEmail(mail)
