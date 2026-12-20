@@ -407,6 +407,11 @@ function saveMessage(b) {
         (email ? `Reply to this email to answer them (${email}).\n` : 'No reply address given.\n') +
         `Page: ${clean(b.page, 300)}\nDevice: ${clean(b.device, 300)}`,
     }
+    mail.htmlBody = `<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.5;color:#14302a;max-width:640px">
+      <p style="white-space:pre-wrap">${esc(message)}</p>
+      <hr style="border:0;border-top:1px solid #d6d9d2">
+      <p style="color:#4b5d57;font-size:13px">${email ? `Reply to this email to answer them (${esc(email)}).` : 'No reply address given.'}<br>Page: ${esc(clean(b.page, 300))}<br>Device: ${esc(clean(b.device, 300))}</p>
+    </div>`
     if (email) mail.replyTo = email
     MailApp.sendEmail(mail)
   } catch (err) {
@@ -580,13 +585,20 @@ function nextProductId(products) {
 function notifySubmitter(email, productName, productId) {
   const site = PropertiesService.getScriptProperties().getProperty('SITE_URL') || ''
   const link = site ? `${site.replace(/\/$/, '')}/#/product/${encodeURIComponent(productId)}` : ''
+  const thanks = `Thanks for adding ${productName}. It has been checked and approved, and will be live on palmfree shortly.`
+  const goodbye = 'Your email address has now been deleted. This is the only message you will get.'
+  // An HTML version as well as plain text, so email apps wrap the lines to
+  // fit the screen instead of breaking them at fixed points.
+  const html = `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#14302a;max-width:560px">
+    <p>${esc(thanks)}</p>
+    ${link ? `<p><a href="${link}" style="display:inline-block;padding:12px 20px;border-radius:6px;background:#17453a;color:#fff;font-weight:bold;text-decoration:none">See it on palmfree</a></p>` : ''}
+    <p style="color:#4b5d57;font-size:14px">${esc(goodbye)}</p>
+  </div>`
   MailApp.sendEmail({
     to: email,
     subject: `Approved: ${productName} on palmfree`,
-    body:
-      `Thanks for adding ${productName}. It has been checked and approved, and will be live on palmfree within the hour.` +
-      (link ? `\n\n${link}` : '') +
-      '\n\nYour email address has now been deleted. This is the only message you will get.',
+    body: thanks + (link ? `\n\n${link}` : '') + `\n\n${goodbye}`,
+    htmlBody: html,
   })
 }
 
