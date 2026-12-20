@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T15:14:34.288Z",
+  "generatedAt": "2026-12-20T15:16:11.903Z",
   "products": [
     {
       "id": "p-0005",
@@ -134,26 +134,6 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-20",
       "photo": "photos/p-0011.webp"
-    },
-    {
-      "id": "p-0012",
-      "brand": "New York Bakery",
-      "name": "Bagels",
-      "type": "Bread, Rolls, & Wraps",
-      "subtype": "Cinnamon, & Raisin",
-      "packSize": "Pack of 5",
-      "seasonal": false,
-      "listings": [
-        {
-          "shop": "Asda",
-          "section": "Bakery & Bread"
-        }
-      ],
-      "ingredients": "WHEAT Flour (WHEAT Flour, Calcium Carbonate; Folic Acid, Iron, Niacin, Thiamin), Water, Raisins (10%), Yeast, Cinnamon (1.5%); WHEAT Gluten, Rapeseed Ol, Salt, Preservative (Calcium Propionate), Malted BARLEY Flour, Maize, Natural Flavouring, Flour Treatment Agent (Ascorbic Acid).",
-      "addedAt": "2026-12-20",
-      "addedBy": "Kelvin H",
-      "lastVerified": "2026-12-20",
-      "photo": "photos/p-0012.webp"
     },
     {
       "id": "p-0013",
