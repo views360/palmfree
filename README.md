@@ -74,6 +74,7 @@ Once the test works, unlink the Google Form from the Sheet (in the form: **Respo
 | Not sure yet | Set Status to **Hold**. |
 | Fix a published product | Edit its row in the Products or Listings tab. Changes go live at the next hourly run. |
 | Remove a product | On your phone in admin mode (see below), open the product and tap **Withdraw this product** or **Remove from [shop]**. Or set its Status in the Products tab to **Withdrawn**. |
+| Answer a message | Messages from the site's **Contact** page arrive by email and are saved in the Messages tab. If the sender left an address, just press Reply. Their address is deleted after 90 days. |
 | Act on a problem report | Use the **Withdraw product**, **Remove from [shop]** or **Dismiss report** buttons in the email you get for each report. Reports are also listed in the Reports tab. |
 | Publish straight away | Happens automatically if `GITHUB_TOKEN` is set (see below). Otherwise GitHub → Actions → Sync products and deploy → **Run workflow**. |
 

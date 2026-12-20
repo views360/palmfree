@@ -5,9 +5,17 @@ import { useEffect, useState } from 'react'
 
 export type Route = { path: string; params: URLSearchParams }
 
+let lastPage = ''
+
+/** The address of the last page visited before the contact page, for fault-finding. */
+export function previousPage(): string {
+  return lastPage
+}
+
 function readHash(): Route {
   const raw = window.location.hash.replace(/^#/, '') || '/'
   const [path, query = ''] = raw.split('?')
+  if (path !== '/contact') lastPage = window.location.href
   return { path: path || '/', params: new URLSearchParams(query) }
 }
 

@@ -42,7 +42,17 @@ export function AboutPage() {
         <li>An email address, if you give one, is only used to tell you your product is live, then deleted.</li>
         <li>Photos are shrunk and have location data removed on your phone before they’re sent.</li>
         <li>Photos of products that aren’t approved are deleted after 30 days.</li>
+        <li>If you send a message with your email address, it’s only used to reply and is deleted after 90 days.</li>
       </ul>
+
+      <h2 className="mt-10 font-display text-2xl font-semibold">Get in touch</h2>
+      <p className="mt-3">
+        Something not working, or an idea to make palmfree better?{' '}
+        <a className="underline" href={href('/contact')}>
+          Send a message
+        </a>
+        .
+      </p>
 
       <a href={href('/submit')} className="btn-primary mt-10">
         Add a product

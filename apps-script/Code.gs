@@ -15,6 +15,8 @@
  *                  their email address
  *   dailyJobs      emails you a digest of waiting submissions and deletes
  *                  photos of rejected submissions after 30 days
+ *   saveMessage    receives messages from the site's contact form and
+ *                  emails them to you (reply goes straight to the sender)
  *   notifyAdmin    emails you each new submission with its photo and
  *                  Approve / Hold / Reject buttons
  *
@@ -34,6 +36,7 @@ const TABS = {
   products: 'Products',
   listings: 'Listings',
   reports: 'Reports',
+  messages: 'Messages',
   shops: 'Shops',
   sections: 'Sections',
   types: 'Types',
@@ -53,6 +56,7 @@ const HEADERS = {
   ],
   Listings: ['Product ID', 'Shop', 'Section', 'Aisle sign'],
   Reports: ['Report ID', 'Created at', 'Product ID', 'Reason', 'Details', 'Resolved'],
+  Messages: ['Message ID', 'Received at', 'Topic', 'Message', 'Reply email', 'Page', 'Device', 'Handled'],
 }
 
 const STATUSES = ['Pending', 'Approved', 'Hold', 'Rejected']
@@ -192,6 +196,7 @@ function doPost(e) {
     if (!verifyTurnstile(body.turnstileToken)) return reply({ ok: false, error: 'The bot check failed. Reload the page and try again.' })
     if (body.kind === 'submission') return reply(saveSubmission(body))
     if (body.kind === 'report') return reply(saveReport(body))
+    if (body.kind === 'contact') return reply(saveMessage(body))
     return reply({ ok: false, error: 'Unknown request.' })
   } catch (err) {
     console.error(err)
@@ -332,6 +337,68 @@ function saveReport(b) {
     notifyReport(id, token, product, reason, shop, details)
   } catch (err) {
     console.warn('Report email failed', err)
+  }
+  return { ok: true }
+}
+
+const MESSAGE_TOPICS = ['Something isn’t working', 'A question', 'A suggestion', 'Something else']
+const MESSAGE_EMAIL_DAYS = 90
+
+/** Creates a tab with its headers if it doesn't exist yet (for tabs added after setup). */
+function ensureTab(name) {
+  const ss = SpreadsheetApp.getActive()
+  let sh = ss.getSheetByName(name)
+  if (!sh) {
+    sh = ss.insertSheet(name)
+    sh.appendRow(HEADERS[name])
+    sh.setFrozenRows(1)
+    sh.getRange(1, 1, 1, HEADERS[name].length).setFontWeight('bold')
+  }
+  return sh
+}
+
+/** A message from the contact form: saved in the Messages tab and emailed to you. */
+function saveMessage(b) {
+  // Bots fill in the hidden "website" box; pretend all is well and drop it.
+  if (clean(b.website)) return { ok: true }
+  if (!underRateLimit()) return { ok: false, error: 'Lots of messages are arriving right now. Try again in an hour.' }
+  const message = clean(b.message, 2400).replace(/\s{3,}/g, '  ')
+  if (message.length < 5) return { ok: false, error: 'Write a short message first.' }
+  if ((message.match(/https?:\/\/|www\./gi) || []).length > 2) return { ok: false, error: 'Please send fewer links in one message.' }
+  const topic = MESSAGE_TOPICS.indexOf(b.topic) >= 0 ? b.topic : 'Something else'
+  const emailIn = clean(b.email, 254)
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailIn) ? emailIn : ''
+  const lock = LockService.getScriptLock()
+  lock.waitLock(20000)
+  try {
+    ensureTab(TABS.messages)
+    appendRow(TABS.messages, {
+      'Message ID': 'm-' + Date.now(),
+      'Received at': new Date(),
+      Topic: topic,
+      Message: safe(message),
+      'Reply email': email,
+      Page: safe(clean(b.page, 300)),
+      Device: safe(clean(b.device, 300)),
+      Handled: 'No',
+    })
+  } finally {
+    lock.releaseLock()
+  }
+  try {
+    const mail = {
+      to: Session.getEffectiveUser().getEmail(),
+      subject: `palmfree message: ${topic}`,
+      body:
+        message +
+        `\n\n---\n` +
+        (email ? `Reply to this email to answer them (${email}).\n` : 'No reply address given.\n') +
+        `Page: ${clean(b.page, 300)}\nDevice: ${clean(b.device, 300)}\n\n${SpreadsheetApp.getActive().getUrl()}`,
+    }
+    if (email) mail.replyTo = email
+    MailApp.sendEmail(mail)
+  } catch (err) {
+    console.warn('Message email failed', err)
   }
   return { ok: true }
 }
@@ -542,6 +609,16 @@ function dailyJobs() {
     }
     if (s['Email']) sh.getRange(s._row, c('Email')).setValue('')
   }
+
+  // Delete reply addresses from contact messages after 90 days.
+  const msh = SpreadsheetApp.getActive().getSheetByName(TABS.messages)
+  if (msh) {
+    const mc = HEADERS.Messages.indexOf('Reply email') + 1
+    const mcut = Date.now() - MESSAGE_EMAIL_DAYS * 86400000
+    for (const m of readTab(TABS.messages)) {
+      if (m['Reply email'] && new Date(m['Received at']).getTime() < mcut) msh.getRange(m._row, mc).setValue('')
+    }
+  }
 }
 
 // ------------------------------------------------- review from the email
@@ -660,21 +737,35 @@ function applyDecision(id, token, decision, note) {
  */
 function triggerPublish() {
   const props = PropertiesService.getScriptProperties()
-  const token = props.getProperty('GITHUB_TOKEN')
+  const token = (props.getProperty('GITHUB_TOKEN') || '').trim()
   if (!token) return false
-  const repo = props.getProperty('GITHUB_REPO') || 'views360/palmfree'
-  const res = UrlFetchApp.fetch(`https://api.github.com/repos/${repo}/actions/workflows/deploy.yml/dispatches`, {
+  // Accept "views360/palmfree" or a full https://github.com/views360/palmfree address.
+  const repo = (props.getProperty('GITHUB_REPO') || 'views360/palmfree')
+    .trim()
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/\.git$|\/+$/g, '')
+  const url = `https://api.github.com/repos/${repo}/actions/workflows/deploy.yml/dispatches`
+  const options = {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + token, Accept: 'application/vnd.github+json' },
     payload: JSON.stringify({ ref: 'main' }),
     muteHttpExceptions: true,
-  })
-  if (res.getResponseCode() !== 204) {
-    console.warn('Publishing failed', res.getResponseCode(), res.getContentText())
-    return false
   }
-  return true
+  // Publishing is a nice-to-have: if GitHub can't be reached, the change is
+  // already saved in the Sheet and goes live at the next hourly run anyway.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const res = UrlFetchApp.fetch(url, options)
+      if (res.getResponseCode() === 204) return true
+      console.warn('Publishing failed', res.getResponseCode(), res.getContentText())
+      return false
+    } catch (err) {
+      console.warn(`Publishing attempt ${attempt} could not reach GitHub`, url, err)
+      if (attempt === 1) Utilities.sleep(1500)
+    }
+  }
+  return false
 }
 
 // ------------------------------------------- reports and removing products
@@ -840,4 +931,10 @@ function applyReportDecision(id, token, decision) {
     .setValue('Yes')
   PropertiesService.getScriptProperties().deleteProperty('report_' + id)
   return message
+}
+
+/** Run from the editor to check the GitHub connection. The result shows in the Execution log. */
+function testPublish() {
+  const ok = triggerPublish()
+  Logger.log(ok ? 'Worked: check the Actions tab on GitHub for a new run.' : 'Did not work: see the warnings above for the reason.')
 }

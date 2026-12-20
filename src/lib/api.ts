@@ -32,6 +32,20 @@ export type ReportPayload = {
   turnstileToken: string
 }
 
+export type ContactPayload = {
+  kind: 'contact'
+  topic: string
+  message: string
+  /** Optional, only so you can reply */
+  email: string
+  /** The page and browser the message was sent from, to help with fault-finding */
+  page: string
+  device: string
+  /** Hidden "website" field that only bots fill in */
+  website: string
+  turnstileToken: string
+}
+
 export type AdminPayload = {
   kind: 'admin'
   action: 'withdraw' | 'removeListing' | 'check'
@@ -48,7 +62,7 @@ export const submissionsEnabled = Boolean(SUBMIT_URL)
  * Send to the Apps Script web app. The body is sent as text/plain so the
  * browser makes a "simple" request, which Apps Script can answer.
  */
-export async function send(payload: SubmissionPayload | ReportPayload | AdminPayload): Promise<Reply> {
+export async function send(payload: SubmissionPayload | ReportPayload | ContactPayload | AdminPayload): Promise<Reply> {
   if (!SUBMIT_URL) return { ok: false, error: 'Submissions are not switched on yet.' }
   let res: Response
   try {

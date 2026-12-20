@@ -8,6 +8,7 @@ import { LabelCheck } from '../components/Ingredients'
 import { Turnstile } from '../components/Turnstile'
 import { send, submissionsEnabled } from '../lib/api'
 import { href } from '../lib/router'
+import { contactHref } from '../lib/contact'
 import { TURNSTILE_SITE_KEY } from '../config'
 
 type Form = {
@@ -414,7 +415,14 @@ export function SubmitPage({ products }: { products: Product[] }) {
             <span>I’ve read the ingredients and there’s no palm oil or palm derivative on the label.</span>
           </label>
           <Turnstile onToken={onToken} />
-          {sendError && <p className="text-palm">{sendError}</p>}
+          {sendError && (
+            <p className="text-palm">
+              {sendError}{' '}
+              <a className="underline" href={contactHref(sendError)} target="_blank" rel="noreferrer">
+                Still not working? Let me know.
+              </a>
+            </p>
+          )}
           <button className="btn-primary w-full py-3.5 text-lg sm:w-auto" disabled={state === 'sending' || !submissionsEnabled}>
             {state === 'sending' ? 'Sending…' : 'Send for checking'}
           </button>

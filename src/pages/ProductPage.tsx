@@ -8,6 +8,7 @@ import { send, submissionsEnabled } from '../lib/api'
 import { RECHECK_AFTER_DAYS } from '../config'
 import { Turnstile } from '../components/Turnstile'
 import { useAdminKey } from '../lib/admin'
+import { contactHref } from '../lib/contact'
 
 export function ProductPage({ product: p, openReport = false }: { product: Product | undefined; openReport?: boolean }) {
   const [zoom, setZoom] = useState(false)
@@ -245,7 +246,14 @@ function ReportProblem({ product, startOpen }: { product: Product; startOpen: bo
             />
           </label>
           <Turnstile onToken={setToken} />
-          {typeof state === 'object' && <p className="text-palm">{state.error}</p>}
+          {typeof state === 'object' && (
+            <p className="text-palm">
+              {state.error}{' '}
+              <a className="underline" href={contactHref(state.error)}>
+                Still not working? Let me know.
+              </a>
+            </p>
+          )}
           <div className="flex gap-2">
             <button className="btn-primary" disabled={state === 'sending'}>
               {state === 'sending' ? 'Sending report…' : 'Send report'}

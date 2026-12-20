@@ -49,6 +49,9 @@ export function Layout({ path, children }: { path: string; children: React.React
             <a className="underline" href={href('/about')}>
               About and privacy
             </a>
+            <a className="underline" href={href('/contact')}>
+              Contact
+            </a>
             <a className="underline" href={href('/submit')}>
               Add a product
             </a>
