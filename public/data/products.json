@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T10:36:32.633Z",
+  "generatedAt": "2026-12-20T10:40:30.765Z",
   "products": [
     {
       "id": "p-0005",
@@ -30,7 +30,7 @@
       "listings": [
         {
           "shop": "Aldi",
-          "section": "Confectionery, & Sweets"
+          "section": "Confectionery & Sweets"
         }
       ],
       "addedAt": "2026-12-19",
@@ -67,7 +67,7 @@
       "listings": [
         {
           "shop": "Asda",
-          "section": "Bakery, & Bread"
+          "section": "Bakery & Bread"
         }
       ],
       "ingredients": "WHEAT Flour (WHEAT Flour, Calcium Carbonate, Niacin, Thiamin), Water, Raisins 10%): Yeast, Cinnamon, Rapeseed Oil, Salt, Preservative (Calcium Propionate), Malted BARLEY, Flour, Maize, Natural Flavouring, Flour Treatment Agent (ascorbic Acid).",
