@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T23:01:29.949Z",
+  "generatedAt": "2026-12-21T23:02:31.885Z",
   "products": [
     {
       "id": "p-0005",
@@ -313,6 +313,26 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-21",
       "photo": "photos/p-0021.webp"
+    },
+    {
+      "id": "p-0022",
+      "brand": "Tower Gate",
+      "name": "Butter Biscuits",
+      "type": "Biscuits & Cookies",
+      "subtype": "Milk Chocolate",
+      "packSize": "125 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Biscuits, Cakes, & Cereal Bars"
+        }
+      ],
+      "ingredients": "Sugar, Wheat Flour, Cocoa Butter, Cocoa Mass, Skimmed Milk Powder, 4% Butter (Milk), Whey Powder (Milk), Concentrated Butter (Milk), Oligofructose, Lactose (Milk), Glucose Syrup, Raising Agents: Sodium Carbonates, Diphosphates; Emulsifier: Sunflower Lecithins; Salt, Natural Vanilla Flavouring, Natural Vanilla Flavouring with Other Natural Flavourings, Barn Egg Yolk Powder, Acid: Citric Acid. Rainforest Alliance Certified. Find out more at ra.org. Milk Chocolate contains: Cocoa Solids 30% Minimum, Milk Solids 18% Minimum.",
+      "addedAt": "2026-12-21",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-21",
+      "photo": "photos/p-0022.webp"
     }
   ]
 }
