@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T16:09:24.484Z",
+  "generatedAt": "2026-12-21T23:01:29.949Z",
   "products": [
     {
       "id": "p-0005",
@@ -273,6 +273,46 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-20",
       "photo": "photos/p-0019.webp"
+    },
+    {
+      "id": "p-0020",
+      "brand": "Belmont Biscuits",
+      "name": "Eat Clusters",
+      "type": "Cereal Bars & Flapjacks",
+      "subtype": "Coconut",
+      "packSize": "150 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Aldi",
+          "section": "Biscuits, Cakes, & Cereal Bars"
+        }
+      ],
+      "ingredients": "Sugar, DESICCATED COCONUT (17%), SUNFLOWER KERNELS (16%), Glucose Syrup, Oat Flakes, Sesame Seeds, CURRANTS (6%), Butter (Milk), PUMPKIN SEEDS (3%), Emulsifier: Lecithins; Honey, Whole Milk Powder.",
+      "addedAt": "2026-12-21",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-21",
+      "photo": "photos/p-0020.webp"
+    },
+    {
+      "id": "p-0021",
+      "brand": "J D Gross",
+      "name": "Dark Chocolate",
+      "type": "Chocolate",
+      "subtype": "90% Cocoa",
+      "packSize": "125 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Lidl",
+          "section": "Confectionery & Sweets"
+        }
+      ],
+      "ingredients": "Cocoa Mass, Cocoa Butter, Fat Reduced Cocoa Powder, Sugar, Emulsifier: Soya Lecithins; Vanilla Extract, Dark Chocolate contains: Cocoa Solids 90% Minimum.",
+      "addedAt": "2026-12-21",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-21",
+      "photo": "photos/p-0021.webp"
     }
   ]
 }
