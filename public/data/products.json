@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T22:16:35.827Z",
+  "generatedAt": "2026-12-24T08:29:25.871Z",
   "products": [
     {
       "id": "p-0005",
@@ -353,6 +353,25 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-22",
       "photo": "photos/p-0023.webp"
+    },
+    {
+      "id": "p-0024",
+      "brand": "Sainsbury's",
+      "name": "Caramelised Biscuit Boulders",
+      "type": "Breakfast Cereal & Granola",
+      "packSize": "350 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Sainsbury's",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "Maize Grits (68%), Sugar, Wheat Bran (7%), Glucose Syrup, Sunflower Oil (Sunflower Oil, Antioxidant: Tocopherol-Rich Extract), Salt, Cinnamon, Flavouring, Caramel Syrup, Vitamin Mix (Niacin, Pantothenic Acid, Vitamin B6, Riboflavin, Thiamin, Folic Acid, Vitamin D3, Vitamin B12), Colour: Carotenes; Vegetable Concentrates (Paprika Concentrate, Carrot Concentrate), Iron.",
+      "addedAt": "2026-12-24",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-24",
+      "photo": "photos/p-0024.webp"
     }
   ]
 }
