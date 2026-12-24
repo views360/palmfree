@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T08:29:25.871Z",
+  "generatedAt": "2026-12-24T08:33:33.827Z",
   "products": [
     {
       "id": "p-0005",
@@ -372,6 +372,26 @@
       "addedBy": "Kelvin H",
       "lastVerified": "2026-12-24",
       "photo": "photos/p-0024.webp"
+    },
+    {
+      "id": "p-0025",
+      "brand": "Sainsbury's",
+      "name": "Fruit Flakes & Clusters",
+      "type": "Breakfast Cereal & Granola",
+      "subtype": "With cinnamon, raisins, apple, & cranberries",
+      "packSize": "500 g",
+      "seasonal": false,
+      "listings": [
+        {
+          "shop": "Sainsbury's",
+          "section": "Breakfast Cereals"
+        }
+      ],
+      "ingredients": "Oat Flakes (38%), Cereal Flakes (24%) (Wholewheat, Rice, Barley Malt Extract, Salt), Sugar, Sunflower Oil (Sunflower Oil, Antioxidant: Tocopherol-Rich Extract), Raisins (6%) (Raisins, Sunflower Oil), Wheat Flakes (3.5%), Oat Flour, Dried Apple (2.5%), Coconut Powder, Dried Cranberries (1.5%) (Cranberries, Sugar, Sunflower Oil), Wheat Starch, Honey, Cinnamon, Salt, Caramel.",
+      "addedAt": "2026-12-24",
+      "addedBy": "Kelvin H",
+      "lastVerified": "2026-12-24",
+      "photo": "photos/p-0025.webp"
     }
   ]
 }
